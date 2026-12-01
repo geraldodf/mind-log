@@ -78,7 +78,7 @@ export interface SelectOption {
       [attr.aria-labelledby]="label ? labelId : null"
     >
       <div
-        *ngFor="let option of options; let i = index"
+        *ngFor="let option of options; let i = index; trackBy: trackOption"
         role="option"
         [id]="optionId(i)"
         [attr.aria-selected]="isSelected(option)"
@@ -165,6 +165,14 @@ export class SelectComponent implements ControlValueAccessor {
 
   isSelected(option: SelectOption): boolean {
     return this.sameValue(option.value, this.value);
+  }
+
+  // Sem isto o `*ngFor` recria as opções a cada ciclo de detecção, porque as telas montam
+  // `[options]` num getter que devolve objetos novos toda vez. O `(mouseenter)` de cada opção
+  // dispara um ciclo a cada movimento do mouse sobre o painel, então o nó é destruído entre o
+  // mousedown e o mouseup e o navegador nunca chega a disparar o `click` da opção.
+  trackOption(_index: number, option: SelectOption): string {
+    return `${option.value}|${option.label}`;
   }
 
   toggle(): void {
