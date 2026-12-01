@@ -519,6 +519,12 @@ Claro e escuro são igualmente de primeira classe. `ThemeService` respeita
 - **Esqueleto tem de ter a forma e a altura do conteúdo real.** Três linhas de
   texto no lugar de um card faz a página saltar quando os dados chegam — e a
   grade do esqueleto precisa ter o mesmo número de colunas do conteúdo.
+- **`*ngFor` sobre opções exige `trackBy`.** As telas montam `[options]` em getters
+  que devolvem objetos novos a cada chamada, então sem `trackBy` o `ngFor` destrói e
+  recria os nós a cada ciclo de detecção. Num painel com `(mouseenter)` por item — o
+  `app-select` — o nó some entre o `mousedown` e o `mouseup` e o navegador **nunca
+  dispara o `click`**: a opção simplesmente não seleciona, sem erro nenhum no console
+  (só o teclado continua funcionando). Foi o defeito de 2026-12-01.
 
 ### Layout das páginas
 
