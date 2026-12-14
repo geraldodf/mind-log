@@ -80,6 +80,18 @@ cd mind-log-web && npm test      # Karma e Jasmine
 Os dois rodam no GitHub Actions antes de cada deploy: se algum teste falhar, nada é publicado. Cada imagem Docker
 leva o commit de onde saiu, o que permite rastrear e voltar uma versão.
 
+## Limitações conhecidas
+
+Pontos que conheço e que ficaram para depois, com o caminho de cada um:
+
+- **Emissor do token.** O JWT grava como emissor a URL da requisição, e a validação não confere o emissor. O caminho é
+  um emissor fixo, conferido na validação; a troca vai pedir novo login de todos os usuários uma vez.
+- **Tokens no `localStorage`.** O front guarda o access token e o refresh token no `localStorage`, ao alcance de um
+  script injetado. O caminho é levar o refresh token para um cookie `HttpOnly` com `SameSite`.
+- **Cota sem teste de integração.** O lock que segura a cota de recomendações (3 a cada 24 h) não tem teste de
+  integração com PostgreSQL de verdade. O caminho é um teste com Testcontainers que dispare várias gerações ao mesmo
+  tempo para o mesmo usuário e confira que só 3 passam.
+
 ## Como foi feito
 
 O código foi escrito com apoio de agentes de IA (Claude Code). A arquitetura e as decisões técnicas descritas acima
