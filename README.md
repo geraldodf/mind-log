@@ -13,7 +13,7 @@ No ar em [mindlog.daroz.dev](https://mindlog.daroz.dev/), com acesso livre e gra
 | API (`mind-log-api`) | Java 25, Spring Boot 4, Spring Security com JWT e login Google (OAuth2), Spring Data JPA (Hibernate 7), Flyway, PostgreSQL |
 | Web (`mind-log-web`) | Angular 18, TypeScript, Tailwind CSS |
 | IA | Claude API (SDK oficial da Anthropic para Java), atrás de uma interface própria |
-| Entrega | Docker, GitHub Actions com deploy por SSH em VPS própria |
+| Entrega | Docker, GitHub Actions com testes e deploy por SSH em VPS própria |
 
 ## Arquitetura
 
@@ -22,7 +22,7 @@ Navegador ──> mind-log-web (Angular) ──> mind-log-api (Spring Boot) ─�
                                                 │
                                                 └──> provedor de IA (LlmProvider -> Claude API)
 
-push na master ──> GitHub Actions ──> SSH na VPS ──> docker build + docker compose up (api e web)
+push na master ──> GitHub Actions: testes (api e web) ──> SSH na VPS ──> docker build com a tag do commit + docker compose up
 ```
 
 A API é organizada por camadas: `resources` (controllers REST), `services` (regras), `repositories` (Spring Data) e
@@ -76,3 +76,11 @@ As recomendações por IA só ligam com a variável `ANTHROPIC_API_KEY` definida
 cd mind-log-api && ./mvnw test   # JUnit e Mockito; nenhum teste chama a rede (a IA é simulada)
 cd mind-log-web && npm test      # Karma e Jasmine
 ```
+
+Os dois rodam no GitHub Actions antes de cada deploy: se algum teste falhar, nada é publicado. Cada imagem Docker
+leva o commit de onde saiu, o que permite rastrear e voltar uma versão.
+
+## Como foi feito
+
+O código foi escrito com apoio de agentes de IA (Claude Code). A arquitetura e as decisões técnicas descritas acima
+são minhas, e cada mudança passa pela minha revisão antes de entrar no repositório.

@@ -1,7 +1,7 @@
 services:
   mind-log-web:
     container_name: mind-log-web
-    image: daroz/mind-log-web:latest
+    image: daroz/mind-log-web:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile

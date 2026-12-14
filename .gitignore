@@ -10,3 +10,6 @@ __pycache__/
 .idea/
 .agents/
 **/.claude/
+
+# Notas locais do Claude Code (caminhos da máquina, perfil)
+CLAUDE.local.md

@@ -18,10 +18,10 @@ import java.util.stream.Collectors;
 public class JWTUtil {
 
     @Value("${spring.security.accessToken.secret}")
-    public String accessTokenSecret;
+    private String accessTokenSecret;
 
     @Value("${spring.security.refreshToken.secret}")
-    public String refreshTokenSecret;
+    private String refreshTokenSecret;
 
     @Value("${security.jwt.duration.access}")
     private Long accessTokenDuration;

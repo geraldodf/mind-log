@@ -1,26 +1,20 @@
 # MindLog – CLAUDE.md
 
-Perfil: pessoal — see section 1.1 of the global `CLAUDE.md`.
-
-**Padrão de UI transversal:** `D:\dev\_padrao\` (comece pelo `README.md`: componentes, UI/UX, movimento, mobile,
-visual, mascote). Este arquivo só registra o que é do MindLog e as exceções declaradas ao padrão. Catálogo de
-componentes com API: `mind-log-web/COMPONENTS.md`. Mascote: `mind-log-web/brand/mascot/`.
+Catálogo de componentes com API: `mind-log-web/COMPONENTS.md`. Mascote: `mind-log-web/brand/mascot/`.
 
 ## Project Overview
 
-**MindLog** is a personal media tracking platform built on top of the **Money Matters** base project.
-It allows users to track any type of media they consume — movies, series, books, games, courses, podcasts, and more.
+**MindLog** is a personal media tracking platform.
+It allows users to track any type of media they consume: movies, series, books, games, courses, podcasts, and more.
 The platform is generic and extensible, designed to eventually support public profiles similar to MyAnimeList or Letterboxd.
-
-> ⚠️ This project is adapted from Money Matters. All references to "money", "transactions", "budgets", or finance must be replaced with MindLog domain concepts.
 
 ---
 
 ## Tech Stack
 
 - **Backend:** Spring Boot + relational database (PostgreSQL)
-- **Frontend:** Follow the same color scheme and component patterns from Money Matters
-- **Auth:** Reuse the existing authentication system from Money Matters as-is
+- **Frontend:** Angular with MindLog's own design system (see "Design System")
+- **Auth:** JWT (access + refresh) and Google OAuth2 login, already in place
 
 ---
 
@@ -118,7 +112,7 @@ mind-log/
 | Tecnologia | Versão |
 |---|---|
 | Java | 25 (LTS; imagens `maven:3.9-eclipse-temurin-25` / `eclipse-temurin:25-jre-alpine`) |
-| Spring Boot | 4.1.3 (upgrade de 2026-11-19, `D:\dev\_features\up-mindlog.md`) |
+| Spring Boot | 4.1.3 (upgrade de 2026-11-19) |
 | Spring Data JPA / Hibernate | (gerenciado; Hibernate 7) |
 | Spring Security | (gerenciado; 7) |
 | Spring OAuth2 Client | (gerenciado) |
@@ -177,24 +171,20 @@ When creating or referencing the database, always use:
 Database name: mind-log
 ```
 
-Do not use the Money Matters database name. All new migrations, scripts, and configurations must point to `mind-log`.
+All migrations, scripts, and configurations must point to `mind-log`.
 
 ---
 
 ## Naming & Branding
 
 - Application name: **MindLog**
-- Replace all UI labels, page titles, email templates, and copy that reference "Money Matters" with "MindLog"
 - MindLog tem **identidade visual própria** (ciano → violeta) — ver "Design System" abaixo.
-  A regra antiga de herdar a identidade do Money Matters está **revogada** desde o
-  refactor visual de 2026-08-27.
 
 ---
 
 ## Design System
 
-> Fechado no refactor visual de 2026-08-27. Pacote de decisões e histórico em
-> `D:\second-brain\dev\mind-log\refactor-visual`.
+> Fechado no refactor visual de 2026-08-27.
 
 ### Fonte única da verdade para cor
 
@@ -448,8 +438,7 @@ meio ele não aparece e continua sem falar de si.
 [mascot-life.ts](mind-log-web/src/app/shared/ui/mascot/mascot-life.ts): pisca e balança enquanto visível, dorme na
 pose `empty` e para nas outras depois de ~30 s sem interação, se assusta ao virar `error`, comemora ao virar
 `celebrate` e reage a cutucadas. A tela só escolhe a pose; nunca anima o mascote por fora. `[alive]="false"`
-devolve o desenho parado. Regra comum em `D:\dev\_padrao\mascote.md` ("Mascote vivo"); estados e lugares em
-`brand/mascot/playbook.html`.
+devolve o desenho parado. Estados e lugares em `brand/mascot/playbook.html`.
 
 ### Espaçamento — 6 degraus, base 4px
 
@@ -735,7 +724,7 @@ Regras:
 - Do **not** track granular progress (episodes, pages, etc.)
 - Keep the model generic — never assume the platform only tracks movies or anime
 - Prioritize normalization and clean relational structure
-- All new entities must follow the same repository/service/controller pattern used in Money Matters
+- All new entities must follow the repository/service/controller pattern already used in the API
 - Para regras de UI (paleta, elevação, raio, componentes), ver "Design System" acima
 
 ---
@@ -756,5 +745,3 @@ Regras:
 - Do not show a failed load as an empty list — use `app-load-error`
 - Do not edit `mascot-art.generated.ts` or the mascot exports by hand — change `brand/mascot/mascot.js` and run the build
 - Do not hardcode media categories
-- Do not use the Money Matters database name
-- Do not leave any "Money Matters" branding in user-facing content
