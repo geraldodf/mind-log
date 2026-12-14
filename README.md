@@ -1,0 +1,78 @@
+# Mind Log
+
+Plataforma para registrar e acompanhar o que você consome: livros, filmes, séries, jogos e qualquer tipo de mídia que
+você criar. Tem perfis públicos, seguidores, sugestões entre usuários, fila do que ver a seguir, retrospectiva do ano
+e recomendações geradas por IA a partir do que você avaliou bem.
+
+No ar em [mindlog.daroz.dev](https://mindlog.daroz.dev/), com acesso livre e gratuito.
+
+## Stack
+
+| Camada | Tecnologias |
+|---|---|
+| API (`mind-log-api`) | Java 25, Spring Boot 4, Spring Security com JWT e login Google (OAuth2), Spring Data JPA (Hibernate 7), Flyway, PostgreSQL |
+| Web (`mind-log-web`) | Angular 18, TypeScript, Tailwind CSS |
+| IA | Claude API (SDK oficial da Anthropic para Java), atrás de uma interface própria |
+| Entrega | Docker, GitHub Actions com deploy por SSH em VPS própria |
+
+## Arquitetura
+
+```
+Navegador ──> mind-log-web (Angular) ──> mind-log-api (Spring Boot) ──> PostgreSQL
+                                                │
+                                                └──> provedor de IA (LlmProvider -> Claude API)
+
+push na master ──> GitHub Actions ──> SSH na VPS ──> docker build + docker compose up (api e web)
+```
+
+A API é organizada por camadas: `resources` (controllers REST), `services` (regras), `repositories` (Spring Data) e
+`infra` (segurança e IA). O esquema do banco é versionado em migrações do Flyway.
+
+## Decisões técnicas
+
+- **Provedor de IA trocável.** O sistema só conhece a interface `LlmProvider`; provedor e modelo vêm de configuração.
+  Trocar de provedor é uma nova implementação, sem mexer em regra de negócio. Sem chave configurada, o recurso se
+  desliga sozinho e a tela esconde a seção.
+- **Texto do usuário é dado, nunca instrução.** Títulos da biblioteca vão ao modelo higienizados e dentro de um bloco
+  de dados, com instrução fixa separada. A resposta é restrita por JSON Schema e validada de novo no servidor
+  (`RecommendationResponseParser`): o que não valida é descartado e nada que vem do modelo vira ação.
+- **Cota de IA sem corrida.** São 3 gerações de recomendação por usuário a cada 24 h. A contagem é feita com lock
+  pessimista na linha do usuário, então dois cliques simultâneos não passam do limite. Biblioteca sem mudança devolve
+  o cache, sem chamar o modelo.
+- **Importação com limites.** Importar do Letterboxd ou do MyAnimeList aceita no máximo 5.000 entradas e 20 MB
+  descompactados (`ImportLimits`), para um arquivo malicioso não derrubar a API.
+- **Sessão do banco curta.** `spring.jpa.open-in-view=false`: a consulta acontece no serviço, nunca na serialização
+  da resposta.
+- **Virtual threads desligadas de propósito.** No Java 25 elas ainda podem prender na inicialização de classes, e esta
+  carga não ganha nada com elas.
+
+## Como rodar
+
+Tudo junto com Docker (banco, API e web, com segredos descartáveis só para uso local):
+
+```bash
+docker compose -f docker-compose.local.yml up -d --build
+# web: http://localhost:4201   api: http://localhost:8080/api
+```
+
+Ou cada parte separada:
+
+```bash
+# API (Java 25)
+cd mind-log-api
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+
+# Web
+cd mind-log-web
+npm install
+npm start   # http://localhost:4200
+```
+
+As recomendações por IA só ligam com a variável `ANTHROPIC_API_KEY` definida.
+
+## Testes
+
+```bash
+cd mind-log-api && ./mvnw test   # JUnit e Mockito; nenhum teste chama a rede (a IA é simulada)
+cd mind-log-web && npm test      # Karma e Jasmine
+```

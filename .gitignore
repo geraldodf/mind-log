@@ -5,3 +5,8 @@ Claude.md
 # Python bytecode (skills under .agents/)
 __pycache__/
 *.py[cod]
+
+# IDE and local agent files
+.idea/
+.agents/
+**/.claude/
