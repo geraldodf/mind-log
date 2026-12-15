@@ -1,13 +1,12 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, forwardRef, inject, Input, Output} from '@angular/core';
-import {NgClass, NgIf} from '@angular/common';
+import { NgClass } from '@angular/common';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 
 @Component({
   selector: 'app-toggle',
   // O id vai para o controle interno; no host ele duplicaria o id e o <label for> apontaria para o host.
   host: {'[attr.id]': 'null'},
-  standalone: true,
-  imports: [NgClass, NgIf],
+  imports: [NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: inline-block; }'],
   providers: [
@@ -31,15 +30,17 @@ import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
         [ngClass]="checked ? 'bg-primary-600' : 'bg-hairline-strong'"
         (click)="toggle()"
         (blur)="onTouched()"
-      >
+        >
         <span
           class="inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-base ease-inout"
           [ngClass]="checked ? 'translate-x-5' : 'translate-x-1'"
         ></span>
       </button>
-      <span *ngIf="label" class="text-sm text-ink-muted">{{ label }}</span>
+      @if (label) {
+        <span class="text-sm text-ink-muted">{{ label }}</span>
+      }
     </label>
-  `,
+    `,
 })
 export class ToggleComponent implements ControlValueAccessor {
   @Input() label = '';

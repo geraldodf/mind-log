@@ -1,12 +1,12 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {TranslatePipe} from '../../pipes/translate.pipe';
 import {BtnComponent, EmptyStateComponent} from '../../shared/ui';
 
 /** Endereço que não existe. Antes caía na Home, sem dizer que o link estava errado. */
 @Component({
   selector: 'app-not-found',
-  standalone: true,
   imports: [TranslatePipe, BtnComponent, EmptyStateComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="w-full">
       <!-- A página precisa de um h1; o título visível é o do estado vazio. -->

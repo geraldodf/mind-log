@@ -4,42 +4,48 @@
     <!-- Prev -->
     <li>
       <button type="button"
-              class="btn-icon-ios w-8 h-8 rounded-control disabled:opacity-30 disabled:cursor-not-allowed"
-              [disabled]="pageNumber === 1"
-              [attr.aria-label]="'ui.previousPage' | translate"
-              (click)="fetchToPage(pageNumber - 1)">
+        class="btn-icon-ios w-8 h-8 rounded-control disabled:opacity-30 disabled:cursor-not-allowed"
+        [disabled]="pageNumber === 1"
+        [attr.aria-label]="'ui.previousPage' | translate"
+        (click)="fetchToPage(pageNumber - 1)">
         <app-icon name="angles-left" size="xs"></app-icon>
       </button>
     </li>
 
     <!-- Page numbers -->
-    <li *ngFor="let page of pages">
-      <button *ngIf="page !== -1"
-              type="button"
+    @for (page of pages; track page) {
+      <li>
+        @if (page !== -1) {
+          <button
+            type="button"
               class="w-8 h-8 rounded-control text-xs font-semibold tabular-nums
                      transition-[background-color,color] duration-base ease-inout flex items-center justify-center"
-              [attr.aria-label]="('ui.page' | translate) + ' ' + page"
-              [attr.aria-current]="page === pageNumber ? 'page' : null"
+            [attr.aria-label]="('ui.page' | translate) + ' ' + page"
+            [attr.aria-current]="page === pageNumber ? 'page' : null"
               [ngClass]="page === pageNumber
                 ? 'bg-primary-700 text-ink-invert'
                 : 'text-ink-muted hover:text-ink hover:bg-surface-sunken'"
-              (click)="fetchToPage(page)">
-        {{ page }}
-      </button>
-      <span *ngIf="page === -1"
+            (click)="fetchToPage(page)">
+            {{ page }}
+          </button>
+        }
+        @if (page === -1) {
+          <span
             aria-hidden="true"
             class="w-8 h-8 flex items-center justify-center text-ink-subtle text-xs font-bold">
-        …
-      </span>
-    </li>
+            …
+          </span>
+        }
+      </li>
+    }
 
     <!-- Next -->
     <li>
       <button type="button"
-              class="btn-icon-ios w-8 h-8 rounded-control disabled:opacity-30 disabled:cursor-not-allowed"
-              [disabled]="pageNumber === totalPages"
-              [attr.aria-label]="'ui.nextPage' | translate"
-              (click)="fetchToPage(pageNumber + 1)">
+        class="btn-icon-ios w-8 h-8 rounded-control disabled:opacity-30 disabled:cursor-not-allowed"
+        [disabled]="pageNumber === totalPages"
+        [attr.aria-label]="'ui.nextPage' | translate"
+        (click)="fetchToPage(pageNumber + 1)">
         <app-icon name="angles-right" size="xs"></app-icon>
       </button>
     </li>

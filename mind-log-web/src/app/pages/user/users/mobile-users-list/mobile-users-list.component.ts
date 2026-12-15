@@ -1,13 +1,13 @@
-import {CommonModule, DatePipe} from '@angular/common';
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import { DatePipe } from '@angular/common';
+import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
 import {User} from '../../../../models/user/user.interface';
 import {TranslatePipe} from '../../../../pipes/translate.pipe';
 import {BadgeComponent, BtnComponent, CardComponent} from '../../../../shared/ui';
 
 @Component({
   selector: 'app-mobile-users-list',
-  standalone: true,
-  imports: [CardComponent, BadgeComponent, BtnComponent, CommonModule, TranslatePipe],
+  imports: [CardComponent, BadgeComponent, BtnComponent, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './mobile-users-list.component.html'
 })
 export class MobileUsersListComponent {

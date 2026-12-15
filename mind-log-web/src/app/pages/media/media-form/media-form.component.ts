@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {Observable} from 'rxjs';
 import {CanComponentDeactivateGuard} from '../../../guards/can-component-deactivate.guard';
 import {UnsavedChangesService} from '../../../services/unsaved-changes.service';
@@ -40,7 +40,6 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-media-form',
-  standalone: true,
   providers: [SystemNamePipe],
   imports: [IconComponent, 
     CommonModule, ReactiveFormsModule, RouterLink, EmojiPickerComponent, DatePickerInputComponent, TranslatePipe,
@@ -48,6 +47,7 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
     SelectComponent, BadgeComponent, StatusChipComponent, RecommendationChipComponent,
     FormInputComponent, FormTextareaComponent, SegmentedControlComponent, ToggleComponent, SkeletonComponent, FieldGroupComponent, LoadErrorComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './media-form.component.html',
 })
 export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {

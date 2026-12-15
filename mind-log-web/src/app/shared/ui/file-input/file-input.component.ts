@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
-import {NgIf} from '@angular/common';
+
 import {IconComponent} from '../icon/icon.component';
 import {IconBtnComponent} from '../icon-btn/icon-btn.component';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
@@ -14,60 +14,67 @@ import {TranslatePipe} from '../../../pipes/translate.pipe';
   selector: 'app-file-input',
   // O id vai para o controle interno; no host ele duplicaria o id e o <label for> apontaria para o host.
   host: {'[attr.id]': 'null'},
-  standalone: true,
-  imports: [IconComponent, IconBtnComponent, NgIf, TranslatePipe],
+  imports: [IconComponent, IconBtnComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="w-full">
-      <label *ngIf="label" [for]="id" class="ios-label">
-        {{ label }}<span *ngIf="required" class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
+      @if (label) {
+        <label [for]="id" class="ios-label">
+          {{ label }}@if (required) {
+          <span class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
+        }
       </label>
-      <div class="relative">
-        <input
-          #picker
-          type="file"
-          [id]="id"
-          [accept]="accept"
-          [disabled]="disabled"
-          [attr.required]="required || null"
-          [attr.aria-invalid]="invalid"
-          [attr.aria-describedby]="describedBy"
-          class="peer absolute inset-0 z-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-          (change)="onPick(picker)"
-          (dragenter)="dragging = true"
-          (dragover)="dragging = true"
-          (dragleave)="dragging = false"
-          (drop)="dragging = false"
+    }
+    <div class="relative">
+      <input
+        #picker
+        type="file"
+        [id]="id"
+        [accept]="accept"
+        [disabled]="disabled"
+        [attr.required]="required || null"
+        [attr.aria-invalid]="invalid"
+        [attr.aria-describedby]="describedBy"
+        class="peer absolute inset-0 z-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+        (change)="onPick(picker)"
+        (dragenter)="dragging = true"
+        (dragover)="dragging = true"
+        (dragleave)="dragging = false"
+        (drop)="dragging = false"
         />
-        <div
-          class="flex items-center gap-3 min-h-control-lg px-4 py-4 rounded-card border-2 border-dashed transition-[background-color,border-color] duration-base ease-inout peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 peer-disabled:opacity-40"
-          [class]="zoneClasses"
+      <div
+        class="flex items-center gap-3 min-h-control-lg px-4 py-4 rounded-card border-2 border-dashed transition-[background-color,border-color] duration-base ease-inout peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 peer-disabled:opacity-40"
+        [class]="zoneClasses"
         >
-          <app-icon [name]="file ? 'file-lines' : 'upload'" size="xl" class="text-primary-700 dark:text-primary-300"></app-icon>
-          <div class="min-w-0 flex-1">
-            <ng-container *ngIf="file; else emptyTpl">
-              <p class="text-sm font-semibold text-ink truncate">{{ file.name }}</p>
-              <p class="text-xs text-ink-muted tabular-nums">{{ size(file.size) }} · {{ 'fileInput.replace' | translate }}</p>
-            </ng-container>
-            <ng-template #emptyTpl>
-              <p class="text-sm text-ink-muted">{{ 'fileInput.drop' | translate }}</p>
-            </ng-template>
-          </div>
+        <app-icon [name]="file ? 'file-lines' : 'upload'" size="xl" class="text-primary-700 dark:text-primary-300"></app-icon>
+        <div class="min-w-0 flex-1">
+          @if (file) {
+            <p class="text-sm font-semibold text-ink truncate">{{ file.name }}</p>
+            <p class="text-xs text-ink-muted tabular-nums">{{ size(file.size) }} · {{ 'fileInput.replace' | translate }}</p>
+          } @else {
+            <p class="text-sm text-ink-muted">{{ 'fileInput.drop' | translate }}</p>
+          }
+        </div>
+        @if (file && !disabled) {
           <app-icon-btn
-            *ngIf="file && !disabled"
             class="relative z-10"
             icon="xmark"
             [ariaLabel]="'fileInput.remove' | translate"
             (click)="clear(picker)"
           ></app-icon-btn>
-        </div>
+        }
       </div>
-      <p *ngIf="hint && !invalid" [id]="id + '-hint'" class="ios-hint">{{ hint }}</p>
-      <p *ngIf="invalid && errorMessage" [id]="id + '-error'" class="error-message" role="alert">
+    </div>
+    @if (hint && !invalid) {
+      <p [id]="id + '-hint'" class="ios-hint">{{ hint }}</p>
+    }
+    @if (invalid && errorMessage) {
+      <p [id]="id + '-error'" class="error-message" role="alert">
         <app-icon name="circle-exclamation"></app-icon>{{ errorMessage }}
       </p>
+    }
     </div>
-  `,
+    `,
 })
 export class FileInputComponent {
   private static nextId = 0;

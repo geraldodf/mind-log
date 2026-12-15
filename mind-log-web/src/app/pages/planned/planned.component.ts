@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -24,12 +24,12 @@ import {IconComponent} from '../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-planned',
-  standalone: true,
   imports: [CountLabelPipe, IconComponent, 
     NgClass, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, TranslatePipe, SystemNamePipe,
     CardComponent, BadgeComponent, BtnComponent, IconBtnComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent,
     SkeletonComponent, RatingStarsComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './planned.component.html',
 })
 export class PlannedComponent implements OnInit {

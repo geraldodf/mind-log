@@ -9,7 +9,6 @@ import {environment} from '../../../../environments/environment';
  */
 @Component({
   selector: 'app-google-sign-in',
-  standalone: true,
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

@@ -11,7 +11,7 @@ No ar em [mindlog.daroz.dev](https://mindlog.daroz.dev/), com acesso livre e gra
 | Camada | Tecnologias |
 |---|---|
 | API (`mind-log-api`) | Java 25, Spring Boot 4, Spring Security com JWT e login Google (OAuth2), Spring Data JPA (Hibernate 7), Flyway, PostgreSQL |
-| Web (`mind-log-web`) | Angular 18, TypeScript, Tailwind CSS |
+| Web (`mind-log-web`) | Angular 22, TypeScript, Tailwind CSS |
 | IA | Claude API (SDK oficial da Anthropic para Java), atrás de uma interface própria |
 | Entrega | Docker, GitHub Actions com testes e deploy por SSH em VPS própria |
 
@@ -22,7 +22,7 @@ Navegador ──> mind-log-web (Angular) ──> mind-log-api (Spring Boot) ─�
                                                 │
                                                 └──> provedor de IA (LlmProvider -> Claude API)
 
-push na master ──> GitHub Actions: testes (api e web) ──> SSH na VPS ──> docker build com a tag do commit + docker compose up
+push na master ──> GitHub Actions: testes (api e web) ──> SSH na VPS ──> docker build com a tag do commit + docker compose up ──> confere se API e web respondem
 ```
 
 A API é organizada por camadas: `resources` (controllers REST), `services` (regras), `repositories` (Spring Data) e

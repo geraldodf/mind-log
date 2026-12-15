@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, DestroyRef, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {filter} from 'rxjs';
 import {Observable, of} from 'rxjs';
@@ -35,13 +35,13 @@ import {IconComponent} from '../../ui/icon/icon.component';
 
 @Component({
   selector: 'app-shell',
-  standalone: true,
   imports: [IconComponent, 
     RouterLink, RouterLinkActive, AvatarPlaceholderComponent, ThemeToggleComponent,
     BtnComponent, IconBtnComponent, SpinnerComponent, FormTextareaComponent, SheetTileComponent,
     ModalComponent, BrandMarkComponent, CountBadgeComponent, BottomNavItemComponent, BadgeComponent, TextLinkComponent,
     NgbModule, NgClass, NgTemplateOutlet, FormsModule, TranslatePipe, DatePipe,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app-shell.component.html',
 })
 export class AppShellComponent implements OnInit, AfterViewInit {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -38,7 +38,6 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-media-list',
-  standalone: true,
   imports: [CountLabelPipe, IconComponent, 
     CommonModule, RouterLink, FormsModule, TranslatePipe, SystemNamePipe, FilterDropdownComponent, SearchInputComponent,
     CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RecommendationChipComponent, RatingStarsComponent,
@@ -46,6 +45,7 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
     IconBtnComponent, PaginationComponent, SegmentedControlComponent,
   ],
   providers: [SystemNamePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './media-list.component.html',
 })
 export class MediaListComponent implements OnInit {

@@ -138,12 +138,12 @@ Armadilhas do backend já pagas (não repetir):
 ### Frontend (mind-log-web)
 | Tecnologia | Versão |
 |---|---|
-| Angular | ^18.2.14 (última da 18; upgrade de major fica fora, decisão de 2026-11-12) |
-| Angular CDK | ^18.2.14 |
-| TypeScript | ~5.5.2 |
-| ng-bootstrap | ^17.0.1 (só dropdown e datepicker; diálogo é o `app-modal`) |
+| Angular | ^22.3.3 (atualizado da 18 em 2026-12-15, uma major por vez; detecção de mudanças por zone.js mantida) |
+| Angular CDK | ^22.3.3 |
+| TypeScript | ~6.0.3 |
+| ng-bootstrap | ^21.0.0 (só dropdown e datepicker; diálogo é o `app-modal`) |
 | Tailwind CSS | ^3.4.19 |
-| ngx-toastr | ^19.0.0 |
+| ngx-toastr | ^20.0.5 (o peer ainda pede Angular 21: `overrides` no `package.json` até sair versão com suporte ao 22) |
 | @auth0/angular-jwt | ^5.2.0 |
 | Font Awesome Free | ^6.7.2 (só pelo `app-icon`) |
 | @fontsource-variable (Inter, Space Grotesk) | ^5.3.0 (fontes servidas pelo app) |
@@ -508,10 +508,10 @@ Claro e escuro são igualmente de primeira classe. `ThemeService` respeita
 - **Esqueleto tem de ter a forma e a altura do conteúdo real.** Três linhas de
   texto no lugar de um card faz a página saltar quando os dados chegam — e a
   grade do esqueleto precisa ter o mesmo número de colunas do conteúdo.
-- **`*ngFor` sobre opções exige `trackBy`.** As telas montam `[options]` em getters
-  que devolvem objetos novos a cada chamada, então sem `trackBy` o `ngFor` destrói e
-  recria os nós a cada ciclo de detecção. Num painel com `(mouseenter)` por item — o
-  `app-select` — o nó some entre o `mousedown` e o `mouseup` e o navegador **nunca
+- **`@for` sobre opções exige `track` por chave estável.** As telas montam `[options]` em
+  getters que devolvem objetos novos a cada chamada, então com `track` pelo próprio objeto o
+  `@for` destrói e recria os nós a cada ciclo de detecção. Num painel com `(mouseenter)` por
+  item (o `app-select`), o nó some entre o `mousedown` e o `mouseup` e o navegador **nunca
   dispara o `click`**: a opção simplesmente não seleciona, sem erro nenhum no console
   (só o teclado continua funcionando). Foi o defeito de 2026-12-01.
 

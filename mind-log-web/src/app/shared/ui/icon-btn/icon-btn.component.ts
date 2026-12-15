@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {NgClass, NgIf, NgTemplateOutlet} from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {IconComponent, IconName} from '../icon/icon.component';
 
@@ -23,8 +23,7 @@ const SIZE_CLASSES: Record<IconBtnSize, string> = {
 
 @Component({
   selector: 'app-icon-btn',
-  standalone: true,
-  imports: [IconComponent, NgClass, NgIf, NgTemplateOutlet, RouterLink],
+  imports: [IconComponent, NgClass, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // `is-disabled` no host: sem ele o `disabled:pointer-events-none` do <button>
   // faz o clique atingir o host, e o (click) do consumidor dispara desabilitado.
@@ -33,18 +32,17 @@ const SIZE_CLASSES: Record<IconBtnSize, string> = {
   // Com `routerLink` sai um <a>: navegar é link, não botão — assim o teclado,
   // o leitor de tela e abrir em nova aba funcionam como o usuário espera.
   template: `
-    <a
-      *ngIf="routerLink; else buttonTpl"
-      [routerLink]="routerLink"
-      [attr.aria-label]="ariaLabel || null"
-      [attr.title]="ariaLabel || null"
-      [class]="shapeClasses + ' no-underline'"
-      [ngClass]="[variantClass, sizeClass, disabled ? 'opacity-40 pointer-events-none' : '']"
-    >
-      <ng-container *ngTemplateOutlet="content"></ng-container>
-    </a>
-
-    <ng-template #buttonTpl>
+    @if (routerLink) {
+      <a
+        [routerLink]="routerLink"
+        [attr.aria-label]="ariaLabel || null"
+        [attr.title]="ariaLabel || null"
+        [class]="shapeClasses + ' no-underline'"
+        [ngClass]="[variantClass, sizeClass, disabled ? 'opacity-40 pointer-events-none' : '']"
+        >
+        <ng-container *ngTemplateOutlet="content"></ng-container>
+      </a>
+    } @else {
       <button
         [type]="type"
         [disabled]="disabled"
@@ -52,15 +50,16 @@ const SIZE_CLASSES: Record<IconBtnSize, string> = {
         [attr.title]="ariaLabel || null"
         [class]="shapeClasses + ' border-none bg-transparent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none'"
         [ngClass]="[variantClass, sizeClass]"
-      >
+        >
         <ng-container *ngTemplateOutlet="content"></ng-container>
       </button>
-    </ng-template>
-
+    }
+    
+    
     <ng-template #content>
       <app-icon [name]="icon"></app-icon>
     </ng-template>
-  `,
+    `,
 })
 export class IconBtnComponent {
   @Input({required: true}) icon!: IconName;

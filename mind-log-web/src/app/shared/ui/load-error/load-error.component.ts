@@ -9,7 +9,6 @@ import {TranslatePipe} from '../../../pipes/translate.pipe';
  */
 @Component({
   selector: 'app-load-error',
-  standalone: true,
   imports: [EmptyStateComponent, BtnComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

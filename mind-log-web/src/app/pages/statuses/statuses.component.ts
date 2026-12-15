@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { StatusService } from '../../services/status.service';
@@ -12,12 +12,21 @@ import { ConfirmationDialogService } from '../../services/confirmation-dialog.se
 
 @Component({
   selector: 'app-statuses',
-  standalone: true,
   imports: [
-    CommonModule, FormsModule, TranslatePipe, SystemNamePipe,
-    CardComponent, BtnComponent, BadgeComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
-    FormInputComponent, IconBtnComponent,
-  ],
+    FormsModule,
+    TranslatePipe,
+    SystemNamePipe,
+    CardComponent,
+    BtnComponent,
+    BadgeComponent,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    LoadErrorComponent,
+    SkeletonComponent,
+    FormInputComponent,
+    IconBtnComponent
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './statuses.component.html',
 })
 export class StatusesComponent implements OnInit {

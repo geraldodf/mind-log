@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../pipes/system-name.pipe';
@@ -34,13 +34,27 @@ import { I18nService } from '../../services/i18n.service';
 
 @Component({
   selector: 'app-public-profile',
-  standalone: true,
   imports: [
-    CommonModule, RouterLink, AvatarPlaceholderComponent, FormsModule, TranslatePipe, SystemNamePipe,
-    CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RecommendationChipComponent, RatingStarsComponent,
-    EmptyStateComponent, LoadErrorComponent, SkeletonComponent, SelectComponent, PaginationComponent, CountUpDirective,
-  ],
+    RouterLink,
+    AvatarPlaceholderComponent,
+    FormsModule,
+    TranslatePipe,
+    SystemNamePipe,
+    CardComponent,
+    BtnComponent,
+    BadgeComponent,
+    StatusChipComponent,
+    RecommendationChipComponent,
+    RatingStarsComponent,
+    EmptyStateComponent,
+    LoadErrorComponent,
+    SkeletonComponent,
+    SelectComponent,
+    PaginationComponent,
+    CountUpDirective
+],
   providers: [SystemNamePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './public-profile.component.html',
 })
 export class PublicProfileComponent implements OnInit {

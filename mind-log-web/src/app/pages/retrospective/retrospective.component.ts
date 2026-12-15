@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, EMPTY, map, merge, of, Subject, switchMap, tap } from 'rxjs';
@@ -24,12 +24,12 @@ const MAX_YEAR = 9999;
 
 @Component({
   selector: 'app-retrospective',
-  standalone: true,
   imports: [
     RouterLink, FormatPipe, TranslatePipe,
     AlertComponent, BtnComponent, CardComponent, EmptyStateComponent, LoadErrorComponent,
     PageHeaderComponent, SkeletonComponent, TextLinkComponent, RetroStoryComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './retrospective.component.html',
 })
 export class RetrospectiveComponent implements OnInit {

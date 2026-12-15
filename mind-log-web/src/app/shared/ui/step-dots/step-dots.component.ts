@@ -4,7 +4,6 @@ import {TranslatePipe} from '../../../pipes/translate.pipe';
 /** Indicador de passos clicável (onboarding, tour). O passo atual estica. */
 @Component({
   selector: 'app-step-dots',
-  standalone: true,
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

@@ -1,5 +1,5 @@
-import {Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
-import {CommonModule} from '@angular/common';
+import {Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
+
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {debounceTime, distinctUntilChanged, Subject, takeUntil} from 'rxjs';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
@@ -9,8 +9,8 @@ import {IconComponent} from '../icon/icon.component';
   selector: 'app-search-input',
   // O id vai para o controle interno; no host ele duplicaria o id e o <label for> apontaria para o host.
   host: {'[attr.id]': 'null'},
-  standalone: true,
-  imports: [IconComponent, CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [IconComponent, ReactiveFormsModule, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './search-input.component.html',
 })
 export class SearchInputComponent implements OnInit, OnDestroy {

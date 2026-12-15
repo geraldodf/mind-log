@@ -11,7 +11,7 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import {NgClass, NgFor, NgIf} from '@angular/common';
+import { NgClass } from '@angular/common';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
 import {IconComponent, IconName} from '../icon/icon.component';
@@ -24,8 +24,7 @@ export interface SelectOption {
 
 @Component({
   selector: 'app-select',
-  standalone: true,
-  imports: [IconComponent, NgFor, NgIf, NgClass, TranslatePipe],
+  imports: [IconComponent, NgClass, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: block; position: relative; }'],
   providers: [
@@ -36,10 +35,14 @@ export interface SelectOption {
     },
   ],
   template: `
-    <label *ngIf="label" class="ios-label" [id]="labelId" [attr.for]="null">
-      {{ label }}<span *ngIf="required" class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
+    @if (label) {
+      <label class="ios-label" [id]="labelId" [attr.for]="null">
+        {{ label }}@if (required) {
+        <span class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
+      }
     </label>
-
+    }
+    
     <button
       #trigger
       type="button"
@@ -60,51 +63,64 @@ export interface SelectOption {
       [attr.aria-describedby]="describedBy"
       [attr.aria-activedescendant]="open && activeIndex >= 0 ? optionId(activeIndex) : null"
       aria-haspopup="listbox"
-    >
-      <app-icon *ngIf="selectedOption?.icon" [name]="selectedOption!.icon!" size="xs" class="text-ink-subtle"></app-icon>
+      >
+      @if (selectedOption?.icon) {
+        <app-icon [name]="selectedOption!.icon!" size="xs" class="text-ink-subtle"></app-icon>
+      }
       <span class="flex-1 truncate" [ngClass]="selectedOption ? 'text-ink' : 'text-ink-subtle'">
         {{ selectedOption ? selectedOption.label : (placeholder || ('ui.selectPlaceholder' | translate)) }}
       </span>
       <app-icon name="chevron-down" size="2xs" class="text-ink-subtle transition-transform duration-base ease-inout flex-shrink-0" [class.rotate-180]="open"></app-icon>
     </button>
-
-    <div
-      *ngIf="open"
-      #listbox
+    
+    @if (open) {
+      <div
+        #listbox
       class="absolute z-50 mt-1 w-full bg-surface-raised border border-hairline rounded-control shadow-lg
              max-h-64 overflow-y-auto p-1 animate-scale-in"
-      role="listbox"
-      [id]="listboxId"
-      [attr.aria-labelledby]="label ? labelId : null"
-    >
-      <div
-        *ngFor="let option of options; let i = index; trackBy: trackOption"
-        role="option"
-        [id]="optionId(i)"
-        [attr.aria-selected]="isSelected(option)"
+        role="listbox"
+        [id]="listboxId"
+        [attr.aria-labelledby]="label ? labelId : null"
+        >
+        @for (option of options; track trackOption(i, option); let i = $index) {
+          <div
+            role="option"
+            [id]="optionId(i)"
+            [attr.aria-selected]="isSelected(option)"
         class="w-full flex items-center gap-2 px-3 py-2 rounded-chip text-sm text-left cursor-pointer
                transition-colors duration-fast ease-inout"
         [ngClass]="isSelected(option)
           ? 'bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-300 font-semibold'
           : (i === activeIndex ? 'bg-surface-sunken text-ink' : 'text-ink-muted')"
-        (click)="choose(option)"
-        (mouseenter)="activeIndex = i"
-      >
-        <app-icon *ngIf="option.icon" [name]="option.icon" size="xs"></app-icon>
-        <span class="flex-1 truncate">{{ option.label }}</span>
-        <app-icon name="check" size="2xs" *ngIf="isSelected(option)"></app-icon>
+            (click)="choose(option)"
+            (mouseenter)="activeIndex = i"
+            >
+            @if (option.icon) {
+              <app-icon [name]="option.icon" size="xs"></app-icon>
+            }
+            <span class="flex-1 truncate">{{ option.label }}</span>
+            @if (isSelected(option)) {
+              <app-icon name="check" size="2xs"></app-icon>
+            }
+          </div>
+        }
+        @if (options.length === 0) {
+          <p class="px-3 py-2 text-sm text-ink-subtle">
+            {{ emptyLabel || ('ui.noOptions' | translate) }}
+          </p>
+        }
       </div>
-
-      <p *ngIf="options.length === 0" class="px-3 py-2 text-sm text-ink-subtle">
-        {{ emptyLabel || ('ui.noOptions' | translate) }}
+    }
+    
+    @if (showError && errorMessage) {
+      <p [id]="errorId" class="error-message" role="alert">
+        <app-icon name="circle-exclamation"></app-icon>{{ errorMessage }}
       </p>
-    </div>
-
-    <p *ngIf="showError && errorMessage" [id]="errorId" class="error-message" role="alert">
-      <app-icon name="circle-exclamation"></app-icon>{{ errorMessage }}
-    </p>
-    <p *ngIf="hint && !(showError && errorMessage)" [id]="hintId" class="ios-hint">{{ hint }}</p>
-  `,
+    }
+    @if (hint && !(showError && errorMessage)) {
+      <p [id]="hintId" class="ios-hint">{{ hint }}</p>
+    }
+    `,
 })
 export class SelectComponent implements ControlValueAccessor {
   private static nextId = 0;

@@ -1,13 +1,11 @@
 import {ChangeDetectionStrategy, Component, inject, Input} from '@angular/core';
-import {NgClass} from '@angular/common';
 import {ThemeService} from '../../../services/theme.service';
 import {IconBtnComponent} from '../icon-btn/icon-btn.component';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-theme-toggle',
-  standalone: true,
-  imports: [TranslatePipe, IconBtnComponent, NgClass],
+  imports: [TranslatePipe, IconBtnComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-icon-btn [variant]="tone === 'sidebar' ? 'sidebar' : 'neutral'"

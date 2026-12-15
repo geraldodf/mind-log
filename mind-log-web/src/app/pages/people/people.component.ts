@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, switchMap, of, takeUntil } from 'rxjs';
@@ -15,12 +15,21 @@ import { I18nService } from '../../services/i18n.service';
 
 @Component({
   selector: 'app-people',
-  standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterLink, AvatarPlaceholderComponent, TranslatePipe,
-    CardComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
-    BtnComponent, FormInputComponent, PaginationComponent,
-  ],
+    FormsModule,
+    RouterLink,
+    AvatarPlaceholderComponent,
+    TranslatePipe,
+    CardComponent,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    LoadErrorComponent,
+    SkeletonComponent,
+    BtnComponent,
+    FormInputComponent,
+    PaginationComponent
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './people.component.html',
 })
 export class PeopleComponent implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import {Component, inject, Input, ViewChild} from '@angular/core';
+import {Component, inject, Input, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
 import {BtnComponent} from '../btn/btn.component';
 import {IconComponent} from '../icon/icon.component';
@@ -8,8 +8,8 @@ import {ModalRef} from '../modal/modal.service';
 /** Aberto pelo `ConfirmationDialogService`; devolve `true` só no botão de confirmar. */
 @Component({
   selector: 'app-confirmation-dialog',
-  standalone: true,
   imports: [TranslatePipe, BtnComponent, IconComponent, ModalComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './confirmation-dialog.component.html',
 })
 export class ConfirmationDialogComponent {

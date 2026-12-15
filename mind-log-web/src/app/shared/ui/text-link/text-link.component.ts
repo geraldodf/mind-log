@@ -18,7 +18,6 @@ const SIZE_CLASSES: Record<TextLinkSize, string> = {
  */
 @Component({
   selector: 'app-text-link',
-  standalone: true,
   imports: [NgClass, RouterLink, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: inline-flex; }'],

@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {NgIf} from '@angular/common';
+
 import {IconComponent, IconName} from '../icon/icon.component';
 import {MascotComponent} from '../mascot/mascot.component';
 import {MascotPose} from '../mascot/mascot-art.generated';
@@ -17,24 +17,26 @@ const POSE_ICONS: Record<EmptyStatePose, IconName> = {
 
 @Component({
   selector: 'app-empty-state',
-  standalone: true,
-  imports: [IconComponent, NgIf, MascotComponent],
+  imports: [IconComponent, MascotComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col items-center justify-center text-center"
-         [class.py-16]="!compact" [class.py-8]="compact"
-         [attr.role]="pose === 'error' ? 'alert' : null">
-      <app-mascot *ngIf="mascot; else iconTpl" class="mb-4" [pose]="mascotPose" [size]="compact ? 96 : 128"></app-mascot>
-      <ng-template #iconTpl>
+      [class.py-16]="!compact" [class.py-8]="compact"
+      [attr.role]="pose === 'error' ? 'alert' : null">
+      @if (mascot) {
+        <app-mascot class="mb-4" [pose]="mascotPose" [size]="compact ? 96 : 128"></app-mascot>
+      } @else {
         <div class="w-14 h-14 rounded-full bg-grad-brand-soft flex items-center justify-center mb-4">
           <app-icon [name]="iconName" size="2xl" class="text-primary-700 dark:text-primary-300"></app-icon>
         </div>
-      </ng-template>
+      }
       <h3 class="font-display text-lg font-semibold text-ink mb-1">{{ title }}</h3>
-      <p *ngIf="description" class="text-sm text-ink-muted max-w-sm mb-4">{{ description }}</p>
+      @if (description) {
+        <p class="text-sm text-ink-muted max-w-sm mb-4">{{ description }}</p>
+      }
       <ng-content></ng-content>
     </div>
-  `,
+    `,
 })
 export class EmptyStateComponent {
   /** Primeiro uso vazio (`empty`), busca sem resultado (`search`), falha de carga (`error`). */

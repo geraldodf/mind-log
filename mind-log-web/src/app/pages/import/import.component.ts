@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import {NgTemplateOutlet} from '@angular/common';
 import {ToastrService} from 'ngx-toastr';
 import {ImportService} from '../../services/import.service';
@@ -36,13 +36,13 @@ const EXTENSIONS: Record<ImportSource, string[]> = {
 
 @Component({
   selector: 'app-import',
-  standalone: true,
   imports: [
     NgTemplateOutlet, TranslatePipe, SystemNamePipe,
     AlertComponent, BadgeComponent, BtnComponent, CardComponent, EmptyStateComponent, FieldGroupComponent,
     FileInputComponent, PageHeaderComponent, RatingStarsComponent, SegmentedControlComponent, StatCardComponent,
     StatusChipComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './import.component.html',
 })
 export class ImportComponent {

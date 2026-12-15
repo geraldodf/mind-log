@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserMediaService } from '../../services/user-media.service';
@@ -30,7 +30,6 @@ import {RecommendationsSectionComponent} from './recommendations-section/recomme
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [IconComponent, 
     CommonModule, RouterLink, FormatPipe, TranslatePipe, SystemNamePipe,
     CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RatingStarsComponent,
@@ -38,6 +37,7 @@ import {RecommendationsSectionComponent} from './recommendations-section/recomme
     CountUpDirective, TextLinkComponent, RecommendationsSectionComponent,
   ],
   templateUrl: './home.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {

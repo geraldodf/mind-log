@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserMediaService } from '../../services/user-media.service';
@@ -34,12 +34,12 @@ const MEDAL_CLASSES = [
 
 @Component({
   selector: 'app-top10',
-  standalone: true,
   imports: [IconComponent, 
     CommonModule, RouterLink, TranslatePipe, SystemNamePipe,
     CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RatingStarsComponent,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './top10.component.html',
 })
 export class Top10Component implements OnInit {

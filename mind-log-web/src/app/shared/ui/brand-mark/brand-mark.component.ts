@@ -21,7 +21,6 @@ const GLYPH: Record<BrandMarkSize, string> = {
  */
 @Component({
   selector: 'app-brand-mark',
-  standalone: true,
   imports: [NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: inline-flex; flex-shrink: 0; }'],

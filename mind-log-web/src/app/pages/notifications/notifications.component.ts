@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -21,12 +21,12 @@ import {
 
 @Component({
   selector: 'app-notifications',
-  standalone: true,
   imports: [CountLabelPipe, IconComponent, 
     CommonModule, RouterLink, TranslatePipe,
     CardComponent, BtnComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
     IconBtnComponent, PaginationComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './notifications.component.html',
 })
 export class NotificationsComponent implements OnInit {

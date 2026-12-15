@@ -3,7 +3,6 @@ import {NgClass} from '@angular/common';
 
 @Component({
   selector: 'app-card',
-  standalone: true,
   imports: [NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // `display: block` no host: sem isto o host fica inline e um `overflow-hidden`

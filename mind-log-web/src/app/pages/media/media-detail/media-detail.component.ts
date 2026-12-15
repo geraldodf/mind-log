@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,13 +28,13 @@ import {
 
 @Component({
   selector: 'app-media-detail',
-  standalone: true,
   imports: [
     CommonModule, FormsModule, TranslatePipe, SystemNamePipe,
     CardComponent, BtnComponent, BadgeComponent, RecommendationChipComponent, RatingStarsComponent,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent, SelectComponent, StatusChipComponent,
   ],
   providers: [SystemNamePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './media-detail.component.html',
 })
 export class MediaDetailComponent implements OnInit {

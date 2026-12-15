@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, forwardRef, inject, Input} from '@angular/core';
-import {NgIf} from '@angular/common';
+
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {IconComponent} from '../icon/icon.component';
 
@@ -7,8 +7,7 @@ import {IconComponent} from '../icon/icon.component';
   selector: 'app-form-textarea',
   // O id vai para o controle interno; no host ele duplicaria o id e o <label for> apontaria para o host.
   host: {'[attr.id]': 'null'},
-  standalone: true,
-  imports: [IconComponent, NgIf],
+  imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -19,30 +18,38 @@ import {IconComponent} from '../icon/icon.component';
   ],
   template: `
     <div class="w-full">
-      <label *ngIf="label" [for]="id" class="ios-label">
-        {{ label }}<span *ngIf="required" class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
+      @if (label) {
+        <label [for]="id" class="ios-label">
+          {{ label }}@if (required) {
+          <span class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
+        }
       </label>
-      <textarea
-        [id]="id"
-        [attr.required]="required || null"
-        [attr.aria-invalid]="invalid"
-        [attr.aria-describedby]="describedBy"
-        [placeholder]="placeholder"
-        [rows]="rows"
-        class="ios-textarea"
-        [class.ios-input-sm]="size === 'sm'"
-        [class.is-invalid]="invalid"
-        [disabled]="disabled"
-        [value]="value"
-        (input)="onInput($event)"
-        (blur)="onBlur()"
-      ></textarea>
-      <p *ngIf="hint && !invalid" [id]="id + '-hint'" class="ios-hint">{{ hint }}</p>
-      <p *ngIf="invalid && errorMessage" [id]="id + '-error'" class="error-message" role="alert">
+    }
+    <textarea
+      [id]="id"
+      [attr.required]="required || null"
+      [attr.aria-invalid]="invalid"
+      [attr.aria-describedby]="describedBy"
+      [placeholder]="placeholder"
+      [rows]="rows"
+      class="ios-textarea"
+      [class.ios-input-sm]="size === 'sm'"
+      [class.is-invalid]="invalid"
+      [disabled]="disabled"
+      [value]="value"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+    ></textarea>
+    @if (hint && !invalid) {
+      <p [id]="id + '-hint'" class="ios-hint">{{ hint }}</p>
+    }
+    @if (invalid && errorMessage) {
+      <p [id]="id + '-error'" class="error-message" role="alert">
         <app-icon name="circle-exclamation"></app-icon>{{ errorMessage }}
       </p>
+    }
     </div>
-  `,
+    `,
 })
 export class FormTextareaComponent implements ControlValueAccessor {
   private static nextId = 0;

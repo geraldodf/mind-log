@@ -13,60 +13,64 @@
 
     <div class="bg-surface-card border border-hairline rounded-panel p-8 shadow-lg">
 
-      <app-alert *ngIf="success" variant="success" class="block mb-6">{{ 'auth.accountCreated' | translate }}</app-alert>
+      @if (success) {
+        <app-alert variant="success" class="block mb-6">{{ 'auth.accountCreated' | translate }}</app-alert>
+      }
 
-      <app-alert *ngIf="errorMessage" class="block mb-6">{{ errorMessage }}</app-alert>
+      @if (errorMessage) {
+        <app-alert class="block mb-6">{{ errorMessage }}</app-alert>
+      }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
         <div class="mb-4">
           <app-form-input id="sign-up-name" formControlName="name"
-                          [label]="'auth.name' | translate"
-                          icon="id-card"
-                          [placeholder]="'auth.namePlaceholder' | translate"
-                          autocomplete="name"
-                          [invalid]="form.controls.name.touched && form.controls.name.invalid"
-                          [errorMessage]="'auth.nameMin' | translate"></app-form-input>
+            [label]="'auth.name' | translate"
+            icon="id-card"
+            [placeholder]="'auth.namePlaceholder' | translate"
+            autocomplete="name"
+            [invalid]="form.controls.name.touched && form.controls.name.invalid"
+          [errorMessage]="'auth.nameMin' | translate"></app-form-input>
         </div>
 
         <div class="mb-4">
           <app-form-input id="sign-up-username" formControlName="username"
-                          [label]="'auth.username' | translate"
-                          icon="user"
-                          [placeholder]="'auth.usernameSignUpPlaceholder' | translate"
-                          autocomplete="username"
-                          [invalid]="form.controls.username.touched && form.controls.username.invalid"
-                          [errorMessage]="form.controls.username.errors?.['api'] || ('auth.usernameMin' | translate)"></app-form-input>
+            [label]="'auth.username' | translate"
+            icon="user"
+            [placeholder]="'auth.usernameSignUpPlaceholder' | translate"
+            autocomplete="username"
+            [invalid]="form.controls.username.touched && form.controls.username.invalid"
+          [errorMessage]="form.controls.username.errors?.['api'] || ('auth.usernameMin' | translate)"></app-form-input>
         </div>
 
         <div class="mb-4">
           <app-form-input id="sign-up-email" formControlName="email"
-                          [label]="'auth.email' | translate"
-                          icon="envelope"
-                          [placeholder]="'auth.emailPlaceholder' | translate"
-                          type="email" autocomplete="email"
-                          [invalid]="form.controls.email.touched && form.controls.email.invalid"
-                          [errorMessage]="form.controls.email.errors?.['api'] || ('auth.emailRequired' | translate)"></app-form-input>
+            [label]="'auth.email' | translate"
+            icon="envelope"
+            [placeholder]="'auth.emailPlaceholder' | translate"
+            type="email" autocomplete="email"
+            [invalid]="form.controls.email.touched && form.controls.email.invalid"
+          [errorMessage]="form.controls.email.errors?.['api'] || ('auth.emailRequired' | translate)"></app-form-input>
         </div>
 
         <div class="mb-4">
           <app-form-input id="sign-up-password" formControlName="password"
-                          [label]="'auth.password' | translate"
-                          icon="lock"
-                          [placeholder]="'auth.passwordSignUpPlaceholder' | translate"
-                          type="password" [passwordToggle]="true" autocomplete="new-password"
-                          [invalid]="form.controls.password.touched && form.controls.password.invalid"
-                          [errorMessage]="'auth.passwordRule' | translate"></app-form-input>
+            [label]="'auth.password' | translate"
+            icon="lock"
+            [placeholder]="'auth.passwordSignUpPlaceholder' | translate"
+            type="password" [passwordToggle]="true" autocomplete="new-password"
+            [invalid]="form.controls.password.touched && form.controls.password.invalid"
+          [errorMessage]="'auth.passwordRule' | translate"></app-form-input>
         </div>
 
         <div class="mb-6">
           <app-form-input id="sign-up-confirm-password" formControlName="confirmPassword"
-                          [label]="'auth.confirmPassword' | translate"
-                          icon="lock"
-                          [placeholder]="'auth.confirmPasswordPlaceholder' | translate"
-                          type="password" [passwordToggle]="true" autocomplete="new-password"
-                          [invalid]="(form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) || passwordMismatch"
-                          [errorMessage]="passwordMismatch ? ('auth.passwordsDoNotMatch' | translate) : ''"></app-form-input>
+            [label]="'auth.confirmPassword' | translate"
+            icon="lock"
+            [placeholder]="'auth.confirmPasswordPlaceholder' | translate"
+            type="password" [passwordToggle]="true" autocomplete="new-password"
+            [invalid]="(form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) || passwordMismatch"
+          [errorMessage]="passwordMismatch ? ('auth.passwordsDoNotMatch' | translate) : ''"></app-form-input>
         </div>
 
         <app-btn variant="gradient" type="submit" size="lg" [fullWidth]="true" [loading]="submitting" [disabled]="success">

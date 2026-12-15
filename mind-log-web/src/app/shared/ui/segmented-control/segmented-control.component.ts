@@ -14,7 +14,7 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {NgClass, NgFor, NgIf} from '@angular/common';
+import { NgClass } from '@angular/common';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {IconComponent, IconName} from '../icon/icon.component';
 
@@ -26,8 +26,7 @@ export interface SegmentedOption {
 
 @Component({
   selector: 'app-segmented-control',
-  standalone: true,
-  imports: [IconComponent, NgFor, NgIf, NgClass],
+  imports: [IconComponent, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: block; min-width: 0; }'],
   providers: [
@@ -41,40 +40,45 @@ export interface SegmentedOption {
   // barra rola. `flex-shrink-0` em cada botão impede que o texto seja espremido.
   template: `
     <!-- role=group + aria-pressed, e não tablist/tab: não há painel de aba
-         associado — o controle filtra uma lista que já está na tela.
-         O preenchimento do selecionado é um indicador só, que desliza (mola)
-         até o segmento novo; o texto troca de cor com transição. -->
+    associado — o controle filtra uma lista que já está na tela.
+    O preenchimento do selecionado é um indicador só, que desliza (mola)
+    até o segmento novo; o texto troca de cor com transição. -->
     <div #track
       class="relative flex items-center overflow-x-auto no-scrollbar"
       [ngClass]="variant === 'underline' ? 'gap-1 border-b border-hairline' : 'gap-1 pb-1'"
       role="group"
       [attr.aria-label]="ariaLabel || null"
-    >
-      <span *ngIf="indicatorVisible" aria-hidden="true"
-            class="absolute left-0 pointer-events-none"
-            [ngClass]="indicatorClass"
-            [style.width.px]="indicatorWidth"
-            [style.transform]="'translateX(' + indicatorX + 'px)'"></span>
-      <button
-        *ngFor="let option of options; let i = index"
-        type="button"
-        [attr.aria-pressed]="isSelected(option)"
-        [disabled]="disabled"
-        [attr.data-index]="i"
+      >
+      @if (indicatorVisible) {
+        <span aria-hidden="true"
+          class="absolute left-0 pointer-events-none"
+          [ngClass]="indicatorClass"
+          [style.width.px]="indicatorWidth"
+        [style.transform]="'translateX(' + indicatorX + 'px)'"></span>
+      }
+      @for (option of options; track option; let i = $index) {
+        <button
+          type="button"
+          [attr.aria-pressed]="isSelected(option)"
+          [disabled]="disabled"
+          [attr.data-index]="i"
         class="relative flex-shrink-0 inline-flex items-center justify-center gap-2 min-h-touch px-4 py-2 text-sm cursor-pointer
                bg-transparent border-none transition-[color,background-color] duration-base ease-inout
                disabled:opacity-40 disabled:cursor-not-allowed"
         [ngClass]="variant === 'underline'
           ? (isSelected(option) ? 'text-link font-semibold' : 'text-ink-muted hover:text-ink font-medium')
           : (isSelected(option) ? 'text-ink-invert font-semibold rounded-control' : 'text-ink-muted font-medium rounded-control hover:bg-surface-sunken')"
-        (click)="choose(option)"
-        (keydown)="onKeydown($event, i)"
-      >
-        <app-icon *ngIf="option.icon" [name]="option.icon" size="xs"></app-icon>
-        {{ option.label }}
-      </button>
+          (click)="choose(option)"
+          (keydown)="onKeydown($event, i)"
+          >
+          @if (option.icon) {
+            <app-icon [name]="option.icon" size="xs"></app-icon>
+          }
+          {{ option.label }}
+        </button>
+      }
     </div>
-  `,
+    `,
 })
 export class SegmentedControlComponent implements ControlValueAccessor, AfterViewInit, OnChanges, OnDestroy {
   @Input() options: SegmentedOption[] = [];

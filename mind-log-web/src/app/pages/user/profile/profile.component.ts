@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Observable} from 'rxjs';
 import {CanComponentDeactivateGuard} from '../../../guards/can-component-deactivate.guard';
 import {UnsavedChangesService} from '../../../services/unsaved-changes.service';
@@ -15,7 +15,6 @@ import {UsernameDirective} from '../../../directives/username.directive';
 import {Router} from '@angular/router';
 import {AuthService} from '../../../services/auth.service';
 import {AuthenticationResponse} from '../../../models/auth/authentication-response.interface';
-import {NgClass, NgIf} from '@angular/common';
 import {I18nService, Lang} from '../../../services/i18n.service';
 import {ConfirmationDialogService} from '../../../services/confirmation-dialog.service';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
@@ -23,7 +22,6 @@ import {AvatarPlaceholderComponent} from '../../../shared/ui/avatar/avatar.compo
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
   imports: [LoadErrorComponent, SkeletonComponent, 
     CardComponent,
     BtnComponent,
@@ -32,12 +30,11 @@ import {AvatarPlaceholderComponent} from '../../../shared/ui/avatar/avatar.compo
     SegmentedControlComponent,
     ReactiveFormsModule,
     UsernameDirective,
-    NgClass,
-    NgIf,
     TranslatePipe,
     AvatarPlaceholderComponent,
   ],
   templateUrl: './profile.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './profile.component.scss'
 })
 export class ProfileComponent implements OnInit, CanComponentDeactivateGuard {

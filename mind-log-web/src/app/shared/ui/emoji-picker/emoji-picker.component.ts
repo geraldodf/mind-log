@@ -1,9 +1,10 @@
 import {
   Component, ElementRef, EventEmitter, inject,
   Input, OnDestroy, Output, TemplateRef,
-  ViewChild, ViewContainerRef
+  ViewChild, ViewContainerRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
@@ -20,8 +21,8 @@ const EMOJI_CATEGORIES = [
 
 @Component({
   selector: 'app-emoji-picker',
-  standalone: true,
-  imports: [IconComponent, CommonModule, TranslatePipe],
+  imports: [IconComponent, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button #toggleBtn type="button"
             class="ios-input text-left flex items-center gap-2"

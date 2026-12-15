@@ -5,7 +5,6 @@ import {IconComponent, IconName} from '../icon/icon.component';
 
 @Component({
   selector: 'app-status-chip',
-  standalone: true,
   imports: [IconComponent, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

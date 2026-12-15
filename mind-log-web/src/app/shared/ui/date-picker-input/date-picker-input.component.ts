@@ -1,6 +1,7 @@
 import {
   ChangeDetectorRef, Component, ElementRef, forwardRef, inject, Input,
-  OnDestroy, TemplateRef, ViewChild, ViewContainerRef
+  OnDestroy, TemplateRef, ViewChild, ViewContainerRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgClass } from '@angular/common';
@@ -17,13 +18,13 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   selector: 'app-date-picker-input',
   // O id vai para o controle interno; no host ele duplicaria o id e o <label for> apontaria para o host.
   host: {'[attr.id]': 'null'},
-  standalone: true,
   imports: [IconComponent, NgClass, FormsModule, NgbDatepicker, TranslatePipe],
   providers: [{
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => DatePickerInputComponent),
     multi: true
   }],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <!-- O botão de limpar é irmão do gatilho, não um <i> dentro dele: aninhado
          não recebia foco e era inalcançável por teclado. -->

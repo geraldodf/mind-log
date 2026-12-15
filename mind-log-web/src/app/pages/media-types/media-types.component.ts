@@ -1,5 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { MediaTypeService } from '../../services/media-type.service';
@@ -12,12 +12,21 @@ import { ConfirmationDialogService } from '../../services/confirmation-dialog.se
 
 @Component({
   selector: 'app-media-types',
-  standalone: true,
   imports: [
-    CommonModule, FormsModule, TranslatePipe, SystemNamePipe,
-    CardComponent, BtnComponent, BadgeComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
-    FormInputComponent, IconBtnComponent,
-  ],
+    FormsModule,
+    TranslatePipe,
+    SystemNamePipe,
+    CardComponent,
+    BtnComponent,
+    BadgeComponent,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    LoadErrorComponent,
+    SkeletonComponent,
+    FormInputComponent,
+    IconBtnComponent
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './media-types.component.html',
 })
 export class MediaTypesComponent implements OnInit {

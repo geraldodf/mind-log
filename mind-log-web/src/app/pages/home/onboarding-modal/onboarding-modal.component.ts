@@ -1,4 +1,4 @@
-import { Component, inject, ViewChild } from '@angular/core';
+import { Component, inject, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
@@ -16,8 +16,8 @@ interface OnboardingStep {
 
 @Component({
   selector: 'app-onboarding-modal',
-  standalone: true,
   imports: [IconComponent, CommonModule, TranslatePipe, ModalComponent, BtnComponent, StepDotsComponent, MascotComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './onboarding-modal.component.html',
 })
 export class OnboardingModalComponent {

@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {NgClass, NgIf} from '@angular/common';
+import { NgClass } from '@angular/common';
 
 const SIZE_CLASSES: Record<string, string> = {
   'avatar-sm': 'w-8 h-8 text-xs',
@@ -9,18 +9,21 @@ const SIZE_CLASSES: Record<string, string> = {
 
 @Component({
   selector: 'app-avatar-placeholder',
-  standalone: true,
-  imports: [NgClass, NgIf],
+  imports: [NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
       class="rounded-full flex items-center justify-center font-semibold flex-shrink-0 select-none overflow-hidden bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300"
       [ngClass]="[sizeClass, ring ? 'ring-2 ring-surface-card' : '']"
-    >
-      <img *ngIf="pictureUrl" [src]="pictureUrl" [alt]="name" class="w-full h-full object-cover rounded-full" (error)="onImgError()">
-      <span *ngIf="!pictureUrl">{{ initial }}</span>
+      >
+      @if (pictureUrl) {
+        <img [src]="pictureUrl" [alt]="name" class="w-full h-full object-cover rounded-full" (error)="onImgError()">
+      }
+      @if (!pictureUrl) {
+        <span>{{ initial }}</span>
+      }
     </div>
-  `,
+    `,
 })
 export class AvatarPlaceholderComponent {
   @Input() name = '';

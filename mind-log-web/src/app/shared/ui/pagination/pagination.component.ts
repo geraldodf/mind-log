@@ -5,7 +5,6 @@ import {IconComponent} from '../icon/icon.component';
 
 @Component({
   selector: 'app-pagination',
-  standalone: true,
   imports: [IconComponent, 
     CommonModule,
     TranslatePipe

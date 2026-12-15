@@ -10,7 +10,6 @@ import {IconComponent, IconName} from '../icon/icon.component';
  */
 @Component({
   selector: 'app-bottom-nav-item',
-  standalone: true,
   imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: block; }'],

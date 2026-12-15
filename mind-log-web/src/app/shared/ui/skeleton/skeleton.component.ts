@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {NgClass, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault} from '@angular/common';
+import { NgClass } from '@angular/common';
 
 export type SkeletonVariant = 'text' | 'title' | 'chip' | 'bar' | 'circle' | 'block';
 export type SkeletonSize = 'sm' | 'md' | 'lg';
@@ -18,33 +18,41 @@ const BLOCK_SIZES: Record<SkeletonSize, string> = {
 
 @Component({
   selector: 'app-skeleton',
-  standalone: true,
-  imports: [NgSwitch, NgSwitchCase, NgSwitchDefault, NgFor, NgClass],
+  imports: [NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // `aria-hidden`: o esqueleto é forma, não conteúdo. Quem anuncia o
   // carregamento é a região viva da página, não dezenas de divs vazias.
   host: {'aria-hidden': 'true'},
   template: `
-    <ng-container [ngSwitch]="variant">
-      <div *ngSwitchCase="'text'" class="flex flex-col gap-2">
-        <!-- Última linha mais curta: parágrafo real não termina na margem. -->
-        <div *ngFor="let l of lineArray; let last = last"
-             class="skeleton-row"
-             [ngClass]="last && lines > 1 ? 'w-8/12' : 'w-full'"></div>
-      </div>
-
-      <div *ngSwitchCase="'title'" class="skeleton-row h-4 w-7/12"></div>
-
-      <div *ngSwitchCase="'chip'" class="skeleton rounded-chip h-5 w-20"></div>
-
-      <!-- A barra ocupa a largura que o pai der: serve para botão em linha. -->
-      <div *ngSwitchCase="'bar'" class="skeleton rounded-chip h-8 w-full"></div>
-
-      <div *ngSwitchCase="'circle'" class="skeleton rounded-full" [ngClass]="circleClass"></div>
-
-      <div *ngSwitchDefault class="skeleton rounded-card w-full" [ngClass]="blockClass"></div>
-    </ng-container>
-  `,
+@switch (variant) {
+  @case ('text') {
+    <div class="flex flex-col gap-2">
+      <!-- Última linha mais curta: parágrafo real não termina na margem. -->
+      @for (l of lineArray; track l; let last = $last) {
+        <div
+          class="skeleton-row"
+        [ngClass]="last && lines > 1 ? 'w-8/12' : 'w-full'"></div>
+      }
+    </div>
+  }
+  @case ('title') {
+    <div class="skeleton-row h-4 w-7/12"></div>
+  }
+  @case ('chip') {
+    <div class="skeleton rounded-chip h-5 w-20"></div>
+  }
+  <!-- A barra ocupa a largura que o pai der: serve para botão em linha. -->
+  @case ('bar') {
+    <div class="skeleton rounded-chip h-8 w-full"></div>
+  }
+  @case ('circle') {
+    <div class="skeleton rounded-full" [ngClass]="circleClass"></div>
+  }
+  @default {
+    <div class="skeleton rounded-card w-full" [ngClass]="blockClass"></div>
+  }
+}
+`,
 })
 export class SkeletonComponent {
   @Input() variant: SkeletonVariant = 'text';

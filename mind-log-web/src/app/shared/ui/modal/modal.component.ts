@@ -37,7 +37,6 @@ const EXIT_MS = 150;
  */
 @Component({
   selector: 'app-modal',
-  standalone: true,
   imports: [NgClass, A11yModule, TranslatePipe, IconBtnComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

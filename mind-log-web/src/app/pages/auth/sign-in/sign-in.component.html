@@ -16,31 +16,35 @@
     <div class="bg-surface-card border border-hairline rounded-panel p-8 shadow-lg">
 
       <!-- Error Alert -->
-      <app-alert *ngIf="invalidLogin" class="block mb-6">{{ 'auth.invalidCredentials' | translate }}</app-alert>
-      <app-alert *ngIf="loginError" class="block mb-6">{{ loginError }}</app-alert>
+      @if (invalidLogin) {
+        <app-alert class="block mb-6">{{ 'auth.invalidCredentials' | translate }}</app-alert>
+      }
+      @if (loginError) {
+        <app-alert class="block mb-6">{{ loginError }}</app-alert>
+      }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
 
         <!-- Username -->
         <div class="mb-4">
           <app-form-input id="sign-in-username" formControlName="username"
-                          [label]="'auth.username' | translate"
-                          icon="user"
-                          [placeholder]="'auth.usernamePlaceholder' | translate"
-                          autocomplete="username"
-                          [invalid]="form.controls.username.touched && form.controls.username.invalid"
-                          [errorMessage]="'auth.usernameRequired' | translate"></app-form-input>
+            [label]="'auth.username' | translate"
+            icon="user"
+            [placeholder]="'auth.usernamePlaceholder' | translate"
+            autocomplete="username"
+            [invalid]="form.controls.username.touched && form.controls.username.invalid"
+          [errorMessage]="'auth.usernameRequired' | translate"></app-form-input>
         </div>
 
         <!-- Password -->
         <div class="mb-6">
           <app-form-input id="sign-in-password" formControlName="password"
-                          [label]="'auth.password' | translate"
-                          icon="lock"
-                          [placeholder]="'auth.passwordPlaceholder' | translate"
-                          type="password" [passwordToggle]="true" autocomplete="current-password"
-                          [invalid]="form.controls.password.touched && form.controls.password.invalid"
-                          [errorMessage]="'auth.passwordRequired' | translate">
+            [label]="'auth.password' | translate"
+            icon="lock"
+            [placeholder]="'auth.passwordPlaceholder' | translate"
+            type="password" [passwordToggle]="true" autocomplete="current-password"
+            [invalid]="form.controls.password.touched && form.controls.password.invalid"
+            [errorMessage]="'auth.passwordRequired' | translate">
           </app-form-input>
         </div>
 

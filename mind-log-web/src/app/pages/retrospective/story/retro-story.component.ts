@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, inject, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { Subscription } from 'rxjs';
 import { Retrospective } from '../../../models/retrospective/retrospective.interface';
@@ -38,7 +38,6 @@ const TYPES_SHOWN = 5;
  */
 @Component({
   selector: 'app-retro-story',
-  standalone: true,
   imports: [
     CdkTrapFocus, CountLabelPipe, FormatPipe, SystemNamePipe, TranslatePipe,
     AlertComponent, BadgeComponent, BtnComponent, CardComponent, CountUpDirective, IconBtnComponent, MascotComponent,
@@ -46,6 +45,7 @@ const TYPES_SHOWN = 5;
   ],
   templateUrl: './retro-story.component.html',
   // A barra cresce de 0 a 1 em `transform`; o tamanho final vem do `width`/`height` do próprio elemento.
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     @keyframes retro-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes retro-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }

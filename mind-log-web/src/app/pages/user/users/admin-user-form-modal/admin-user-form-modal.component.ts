@@ -1,4 +1,4 @@
-import {Component, inject, Input, ViewChild} from '@angular/core';
+import {Component, inject, Input, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {AbstractControl, FormArray, FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {ToastrService} from 'ngx-toastr';
 import {Role} from '../../../../models/user/role.interface';
@@ -20,8 +20,8 @@ import {
 /** Cadastro de usuário pelo admin. Aberto pelo `ModalService`; devolve `true` quando cadastrou. */
 @Component({
   selector: 'app-admin-user-form-modal',
-  standalone: true,
   imports: [ReactiveFormsModule, TranslatePipe, ModalComponent, FormInputComponent, CheckboxComponent, FieldGroupComponent, BtnComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-user-form-modal.component.html',
 })
 export class AdminUserFormModalComponent {

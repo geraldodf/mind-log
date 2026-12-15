@@ -1,8 +1,8 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {UserService} from "../../../services/user.service";
 import {User} from "../../../models/user/user.interface";
 import {FormBuilder, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
-import {CommonModule, DatePipe, NgForOf} from "@angular/common";
+import { CommonModule, DatePipe } from "@angular/common";
 import {ToastrService} from "ngx-toastr";
 import {BadgeComponent, BtnComponent, CardComponent, EmptyStateComponent, LoadErrorComponent, PageHeaderComponent, SkeletonComponent, TableComponent} from '../../../shared/ui';
 import {AvatarPlaceholderComponent} from '../../../shared/ui/avatar/avatar.component';
@@ -18,11 +18,9 @@ import {TranslatePipe} from '../../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-users',
-  standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    NgForOf,
     DatePipe,
     CardComponent,
     BtnComponent,
@@ -36,9 +34,10 @@ import {TranslatePipe} from '../../../pipes/translate.pipe';
     TableComponent,
     MobileUsersListComponent,
     SkeletonComponent,
-    TranslatePipe,
-  ],
+    TranslatePipe
+],
   templateUrl: './users.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './users.component.scss'
 })
 export class UsersComponent implements OnInit {

@@ -18,7 +18,6 @@ const VARIANT: Record<AlertVariant, {box: string; icon: IconName; role: 'alert' 
  */
 @Component({
   selector: 'app-alert',
-  standalone: true,
   imports: [NgClass, IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

@@ -1,22 +1,20 @@
 import {TranslatePipe} from '../../../pipes/translate.pipe';
-import {Component, inject, OnInit} from '@angular/core';
-import {Router, RouterLink} from "@angular/router";
+import {Component, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Router} from "@angular/router";
 import {AuthService} from "../../../services/auth.service";
 import {FormBuilder, ReactiveFormsModule, Validators} from "@angular/forms";
-import {PasswordDirective} from "../../../directives/password.directive";
-import {CommonModule} from "@angular/common";
+
 import {BtnComponent, FormInputComponent} from "../../../shared/ui";
 import {BrandMarkComponent} from '../../../shared/ui/brand-mark/brand-mark.component';
 import {TextLinkComponent} from '../../../shared/ui/text-link/text-link.component';
 import {AlertComponent} from '../../../shared/ui/alert/alert.component';
 import {GoogleSignInComponent} from '../../../shared/ui/google-sign-in/google-sign-in.component';
-import {IconComponent} from '../../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-sign-in',
-  standalone: true,
-  imports: [GoogleSignInComponent, AlertComponent, TextLinkComponent, BrandMarkComponent, IconComponent, TranslatePipe, ReactiveFormsModule, RouterLink, PasswordDirective, CommonModule, BtnComponent, FormInputComponent],
+  imports: [GoogleSignInComponent, AlertComponent, TextLinkComponent, BrandMarkComponent, TranslatePipe, ReactiveFormsModule, BtnComponent, FormInputComponent],
   templateUrl: './sign-in.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sign-in.component.scss'
 })
 export class SignInComponent implements OnInit {

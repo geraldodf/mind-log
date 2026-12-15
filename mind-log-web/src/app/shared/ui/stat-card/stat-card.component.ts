@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {NgClass, NgIf} from '@angular/common';
+import { NgClass } from '@angular/common';
 import {CardComponent} from '../card/card.component';
 import {CountUpDirective} from '../count-up/count-up.directive';
 import {IconComponent, IconName} from '../icon/icon.component';
@@ -25,8 +25,7 @@ const DELTA_TONE_CLASSES: Record<'positive' | 'negative' | 'neutral', string> = 
 
 @Component({
   selector: 'app-stat-card',
-  standalone: true,
-  imports: [IconComponent, NgClass, NgIf, CardComponent, CountUpDirective],
+  imports: [IconComponent, NgClass, CardComponent, CountUpDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // `height: 100%` aqui anularia o `align-items: stretch` do grid (a
   // porcentagem não resolve contra uma linha de altura automática).
@@ -39,18 +38,24 @@ const DELTA_TONE_CLASSES: Record<'positive' | 'negative' | 'neutral', string> = 
         </div>
         <div class="min-w-0">
           <!-- Valor numérico conta; valor em texto é só escrito. As duas saídas
-               são exclusivas porque a diretiva escreve o textContent e uma
-               interpolação no mesmo elemento brigaria com ela.
-               Sem acento grave neste comentário: o template é template literal. -->
-          <p *ngIf="isNumeric" class="font-display text-2xl font-bold text-ink tabular-nums leading-tight"
-             [appCountUp]="value" [countUpPrefix]="prefix"></p>
-          <p *ngIf="!isNumeric" class="font-display text-2xl font-bold text-ink tabular-nums leading-tight">{{ value }}</p>
+          são exclusivas porque a diretiva escreve o textContent e uma
+          interpolação no mesmo elemento brigaria com ela.
+          Sem acento grave neste comentário: o template é template literal. -->
+          @if (isNumeric) {
+            <p class="font-display text-2xl font-bold text-ink tabular-nums leading-tight"
+            [appCountUp]="value" [countUpPrefix]="prefix"></p>
+          }
+          @if (!isNumeric) {
+            <p class="font-display text-2xl font-bold text-ink tabular-nums leading-tight">{{ value }}</p>
+          }
           <p class="text-xs text-ink-subtle uppercase tracking-wide truncate">{{ label }}</p>
         </div>
       </div>
-      <p *ngIf="delta" class="mt-3 text-xs font-medium" [ngClass]="deltaClass">{{ delta }}</p>
+      @if (delta) {
+        <p class="mt-3 text-xs font-medium" [ngClass]="deltaClass">{{ delta }}</p>
+      }
     </app-card>
-  `,
+    `,
 })
 export class StatCardComponent {
   @Input() icon: IconName = 'chart-simple';

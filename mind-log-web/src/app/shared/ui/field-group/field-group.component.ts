@@ -8,7 +8,6 @@ import {IconComponent} from '../icon/icon.component';
  */
 @Component({
   selector: 'app-field-group',
-  standalone: true,
   imports: [IconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

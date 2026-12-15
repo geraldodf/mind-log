@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { RecommendationService } from '../../../services/recommendation.service';
 import { I18nService } from '../../../services/i18n.service';
@@ -23,12 +23,12 @@ import {
  */
 @Component({
   selector: 'app-recommendations-section',
-  standalone: true,
   imports: [
     TranslatePipe, SystemNamePipe,
     SectionComponent, CardComponent, BtnComponent, IconBtnComponent, BadgeComponent,
     EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './recommendations-section.component.html',
 })
 export class RecommendationsSectionComponent implements OnInit {

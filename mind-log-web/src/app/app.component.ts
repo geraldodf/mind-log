@@ -1,4 +1,4 @@
-import {Component, computed, inject, OnInit} from '@angular/core';
+import {Component, computed, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {AuthService} from './services/auth.service';
 import {ThemeService} from './services/theme.service';
 import {ModalService} from './shared/ui/modal/modal.service';
@@ -6,7 +6,9 @@ import {ModalService} from './shared/ui/modal/modal.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrl: './app.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AppComponent implements OnInit {
 

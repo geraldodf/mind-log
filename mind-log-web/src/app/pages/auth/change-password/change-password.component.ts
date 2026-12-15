@@ -1,8 +1,8 @@
 import {TranslatePipe} from '../../../pipes/translate.pipe';
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 import {PasswordDirective} from '../../../directives/password.directive';
-import {CommonModule} from '@angular/common';
+
 import {UtilsService} from '../../../services/utils/utils.service';
 import {passwordValidateValidator} from '../../../validators/password-validate.validator';
 import {ValidationService} from '../../../services/utils/validation.service';
@@ -17,9 +17,9 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-change-password',
-  standalone: true,
-  imports: [IconComponent, TranslatePipe, ReactiveFormsModule, PasswordDirective, CommonModule, CardComponent, BtnComponent, PageHeaderComponent, FormInputComponent, PasswordRequirementsComponent],
+  imports: [IconComponent, TranslatePipe, ReactiveFormsModule, PasswordDirective, CardComponent, BtnComponent, PageHeaderComponent, FormInputComponent, PasswordRequirementsComponent],
   templateUrl: './change-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './change-password.component.scss'
 })
 export class ChangePasswordComponent implements OnInit {

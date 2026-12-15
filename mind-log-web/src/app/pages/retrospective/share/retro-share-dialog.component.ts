@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, inject, Input, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { Retrospective } from '../../../models/retrospective/retrospective.interface';
@@ -16,8 +16,8 @@ import { canvasToBlob, drawShareCard, SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from
  */
 @Component({
   selector: 'app-retro-share-dialog',
-  standalone: true,
   imports: [FormsModule, FormatPipe, TranslatePipe, BtnComponent, ModalComponent, ToggleComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './retro-share-dialog.component.html',
 })
 export class RetroShareDialogComponent implements AfterViewInit {

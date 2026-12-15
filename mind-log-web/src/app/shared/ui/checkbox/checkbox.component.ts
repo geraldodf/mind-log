@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, forwardRef, inject, Input, Output} from '@angular/core';
-import {NgClass, NgIf} from '@angular/common';
+import { NgClass } from '@angular/common';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {IconComponent} from '../icon/icon.component';
 
@@ -7,8 +7,7 @@ import {IconComponent} from '../icon/icon.component';
   selector: 'app-checkbox',
   // O id vai para o controle interno; no host ele duplicaria o id e o <label for> apontaria para o host.
   host: {'[attr.id]': 'null'},
-  standalone: true,
-  imports: [IconComponent, NgClass, NgIf],
+  imports: [IconComponent, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -20,7 +19,7 @@ import {IconComponent} from '../icon/icon.component';
   template: `
     <div class="w-full">
       <label [for]="id" class="flex items-start gap-3 text-sm text-ink-muted select-none"
-             [ngClass]="disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'">
+        [ngClass]="disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'">
         <span class="relative mt-1 flex h-5 w-5 flex-shrink-0">
           <input
             [id]="id"
@@ -34,7 +33,7 @@ import {IconComponent} from '../icon/icon.component';
             [attr.aria-describedby]="invalid && errorMessage ? id + '-error' : null"
             (change)="onToggle($any($event.target).checked)"
             (blur)="onTouched()"
-          >
+            >
           <span
             class="flex h-5 w-5 items-center justify-center rounded-chip border text-ink-invert
                    transition-[background-color,border-color] duration-base ease-inout
@@ -43,19 +42,29 @@ import {IconComponent} from '../icon/icon.component';
               ? 'bg-primary-600 border-primary-600'
               : (invalid ? 'bg-surface-sunken border-danger-400' : 'bg-surface-sunken border-hairline-strong')"
             aria-hidden="true"
-          >
-            <app-icon name="minus" size="2xs" *ngIf="indeterminate"></app-icon>
-            <app-icon name="check" size="2xs" *ngIf="!indeterminate && checked"></app-icon>
+            >
+            @if (indeterminate) {
+              <app-icon name="minus" size="2xs"></app-icon>
+            }
+            @if (!indeterminate && checked) {
+              <app-icon name="check" size="2xs"></app-icon>
+            }
           </span>
         </span>
-        <span *ngIf="label">{{ label }}<span *ngIf="required" class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span></span>
+        @if (label) {
+          <span>{{ label }}@if (required) {
+            <span class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
+          }</span>
+        }
         <ng-content></ng-content>
       </label>
-      <p *ngIf="invalid && errorMessage" [id]="id + '-error'" class="error-message" role="alert">
-        <app-icon name="circle-exclamation"></app-icon>{{ errorMessage }}
-      </p>
+      @if (invalid && errorMessage) {
+        <p [id]="id + '-error'" class="error-message" role="alert">
+          <app-icon name="circle-exclamation"></app-icon>{{ errorMessage }}
+        </p>
+      }
     </div>
-  `,
+    `,
 })
 export class CheckboxComponent implements ControlValueAccessor {
   private static nextId = 0;

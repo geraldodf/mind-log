@@ -12,7 +12,6 @@ const SIZE_CLASSES: Record<SpinnerSize, string> = {
 
 @Component({
   selector: 'app-spinner',
-  standalone: true,
   imports: [NgClass, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: inline-flex; }'],

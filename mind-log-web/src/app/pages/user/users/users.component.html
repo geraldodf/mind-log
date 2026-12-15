@@ -11,122 +11,130 @@
   } @else if (content && content.length === 0) {
     <app-empty-state [mascot]="false" icon="users" [title]="'users.empty' | translate"></app-empty-state>
   } @else {
-  <app-card padding="none" [clip]="true" class="block flex-1">
-    <div class="flex flex-col h-full">
-      <div class="flex-1 min-h-0 hidden lg:flex flex-col">
-        <app-table [fill]="true" [ariaLabel]="'users.title' | translate">
-          <thead class="sticky top-0 z-10 bg-surface-card/90 backdrop-blur-sm">
-            <tr>
-              <th>{{ 'users.nameUser' | translate }}</th>
-              <th>{{ 'profile.email' | translate }}</th>
-              <th>{{ 'users.status' | translate }}</th>
-              <th>{{ 'users.roles' | translate }}</th>
-              <th>{{ 'users.registeredAt' | translate }}</th>
-              <th class="text-right">{{ 'users.actions' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-
-            <!-- Esqueleto pelo componente, não por div com classe de esqueleto
-                 solta no template: a forma do bloco é decisão do componente. -->
-            <ng-container *ngIf="!content">
-              <tr *ngFor="let n of [1,2,3,4,5]">
-                <td class="pl-6">
-                  <div class="flex items-center gap-3">
-                    <app-skeleton variant="circle" size="sm"></app-skeleton>
-                    <div class="flex flex-col gap-1 w-24">
-                      <app-skeleton variant="title"></app-skeleton>
-                      <app-skeleton variant="title"></app-skeleton>
-                    </div>
-                  </div>
-                </td>
-                <td><app-skeleton variant="title"></app-skeleton></td>
-                <td><app-skeleton variant="chip"></app-skeleton></td>
-                <td><app-skeleton variant="chip"></app-skeleton></td>
-                <td><app-skeleton variant="title"></app-skeleton></td>
-                <td class="pr-6"><app-skeleton variant="bar"></app-skeleton></td>
+    <app-card padding="none" [clip]="true" class="block flex-1">
+      <div class="flex flex-col h-full">
+        <div class="flex-1 min-h-0 hidden lg:flex flex-col">
+          <app-table [fill]="true" [ariaLabel]="'users.title' | translate">
+            <thead class="sticky top-0 z-10 bg-surface-card/90 backdrop-blur-sm">
+              <tr>
+                <th>{{ 'users.nameUser' | translate }}</th>
+                <th>{{ 'profile.email' | translate }}</th>
+                <th>{{ 'users.status' | translate }}</th>
+                <th>{{ 'users.roles' | translate }}</th>
+                <th>{{ 'users.registeredAt' | translate }}</th>
+                <th class="text-right">{{ 'users.actions' | translate }}</th>
               </tr>
-            </ng-container>
+            </thead>
+            <tbody>
 
-            <tr *ngFor="let user of content">
-              <td class="pl-6">
-                <div class="flex items-center gap-3 py-1">
-                  <app-avatar-placeholder [name]="user.username" size="avatar-sm"></app-avatar-placeholder>
-                  <div>
-                    <div class="text-sm font-semibold text-ink">{{ user.name }}</div>
-                    <div class="text-xs text-ink-subtle">&#64;{{ user.username }}</div>
+              <!-- Esqueleto pelo componente, não por div com classe de esqueleto
+              solta no template: a forma do bloco é decisão do componente. -->
+              @if (!content) {
+                @for (n of [1,2,3,4,5]; track n) {
+                  <tr>
+                    <td class="pl-6">
+                      <div class="flex items-center gap-3">
+                        <app-skeleton variant="circle" size="sm"></app-skeleton>
+                        <div class="flex flex-col gap-1 w-24">
+                          <app-skeleton variant="title"></app-skeleton>
+                          <app-skeleton variant="title"></app-skeleton>
+                        </div>
+                      </div>
+                    </td>
+                    <td><app-skeleton variant="title"></app-skeleton></td>
+                    <td><app-skeleton variant="chip"></app-skeleton></td>
+                    <td><app-skeleton variant="chip"></app-skeleton></td>
+                    <td><app-skeleton variant="title"></app-skeleton></td>
+                    <td class="pr-6"><app-skeleton variant="bar"></app-skeleton></td>
+                  </tr>
+                }
+              }
+
+              @for (user of content; track user) {
+                <tr>
+                  <td class="pl-6">
+                    <div class="flex items-center gap-3 py-1">
+                      <app-avatar-placeholder [name]="user.username" size="avatar-sm"></app-avatar-placeholder>
+                      <div>
+                        <div class="text-sm font-semibold text-ink">{{ user.name }}</div>
+                        <div class="text-xs text-ink-subtle">&#64;{{ user.username }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="text-ink-muted text-sm">{{ user.email }}</span>
+                  </td>
+                  <td>
+                    @if (user.isEnabled) {
+                      <app-badge tone="success">{{ 'users.active' | translate }}</app-badge>
+                    } @else {
+                      <app-badge tone="neutral">{{ 'users.disabled' | translate }}</app-badge>
+                    }
+                  </td>
+                  <td>
+                    <!-- `flex-nowrap`: os badges não podem quebrar em duas linhas,
+                    senão essa linha fica mais alta que as demais. -->
+                    <div class="flex flex-nowrap items-center gap-1">
+                      @for (role of user.roles; track role) {
+                        <app-badge tone="neutral">
+                          {{ roleLabels[role.authority] }}
+                        </app-badge>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    <span class="text-ink-subtle text-sm">{{ user.createdAt | date: 'dd/MM/yyyy' }}</span>
+                  </td>
+                  <td class="pr-6 text-right">
+                    <app-btn size="sm"
+                      [variant]="user.isEnabled ? 'danger' : 'secondary'" [loading]="togglingId === user.id"
+                      [icon]="user.isEnabled ? 'user-slash' : 'user-check'"
+                      (click)="changeIsEnableStatus(user)">
+                      {{ user.isEnabled ? ('users.disable' | translate) : ('users.enable' | translate) }}
+                    </app-btn>
+                  </td>
+                </tr>
+              }
+
+
+            </tbody>
+          </app-table>
+        </div>
+
+        <div class="lg:hidden overflow-y-auto flex-1">
+          @if (!content) {
+            <div class="flex flex-col gap-3 p-4" role="status" [attr.aria-label]="'common.loading' | translate">
+              @for (n of [1,2,3]; track n) {
+                <div class="flex items-center gap-3">
+                  <app-skeleton variant="circle" size="sm"></app-skeleton>
+                  <div class="flex-1 flex flex-col gap-2">
+                    <app-skeleton variant="title"></app-skeleton>
+                    <app-skeleton variant="chip"></app-skeleton>
                   </div>
                 </div>
-              </td>
-              <td>
-                <span class="text-ink-muted text-sm">{{ user.email }}</span>
-              </td>
-              <td>
-                @if (user.isEnabled) {
-                  <app-badge tone="success">{{ 'users.active' | translate }}</app-badge>
-                } @else {
-                  <app-badge tone="neutral">{{ 'users.disabled' | translate }}</app-badge>
-                }
-              </td>
-              <td>
-                <!-- `flex-nowrap`: os badges não podem quebrar em duas linhas,
-                     senão essa linha fica mais alta que as demais. -->
-                <div class="flex flex-nowrap items-center gap-1">
-                  <app-badge tone="neutral" *ngFor="let role of user.roles">
-                    {{ roleLabels[role.authority] }}
-                  </app-badge>
-                </div>
-              </td>
-              <td>
-                <span class="text-ink-subtle text-sm">{{ user.createdAt | date: 'dd/MM/yyyy' }}</span>
-              </td>
-              <td class="pr-6 text-right">
-                <app-btn size="sm"
-                         [variant]="user.isEnabled ? 'danger' : 'secondary'" [loading]="togglingId === user.id"
-                         [icon]="user.isEnabled ? 'user-slash' : 'user-check'"
-                         (click)="changeIsEnableStatus(user)">
-                  {{ user.isEnabled ? ('users.disable' | translate) : ('users.enable' | translate) }}
-                </app-btn>
-              </td>
-            </tr>
+              }
+            </div>
+          } @else if (content.length > 0) {
+            <app-mobile-users-list
+              [users]="content"
+              [roleLabels]="roleLabels"
+              (toggleEnabled)="changeIsEnableStatus($event)">
+            </app-mobile-users-list>
+          }
+        </div>
 
-
-          </tbody>
-        </app-table>
-      </div>
-
-      <div class="lg:hidden overflow-y-auto flex-1">
-        @if (!content) {
-          <div class="flex flex-col gap-3 p-4" role="status" [attr.aria-label]="'common.loading' | translate">
-            @for (n of [1,2,3]; track n) {
-              <div class="flex items-center gap-3">
-                <app-skeleton variant="circle" size="sm"></app-skeleton>
-                <div class="flex-1 flex flex-col gap-2">
-                  <app-skeleton variant="title"></app-skeleton>
-                  <app-skeleton variant="chip"></app-skeleton>
-                </div>
-              </div>
-            }
+        @if (content && content.length > 0) {
+          <div class="bg-surface-sunken border-t border-hairline px-6 py-3 flex-shrink-0"
+            >
+            <app-pagination
+              [pageNumber]="pageNumber"
+              [totalPages]="totalPages"
+              (pageChanged)="onPageChange($event)"
+            ></app-pagination>
           </div>
-        } @else if (content.length > 0) {
-          <app-mobile-users-list
-            [users]="content"
-            [roleLabels]="roleLabels"
-            (toggleEnabled)="changeIsEnableStatus($event)">
-          </app-mobile-users-list>
         }
       </div>
-
-      <div class="bg-surface-sunken border-t border-hairline px-6 py-3 flex-shrink-0"
-           *ngIf="content && content.length > 0">
-        <app-pagination
-          [pageNumber]="pageNumber"
-          [totalPages]="totalPages"
-          (pageChanged)="onPageChange($event)"
-        ></app-pagination>
-      </div>
-    </div>
-  </app-card>
+    </app-card>
   }
 
 </div>

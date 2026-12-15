@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService, AdminMetrics, SystemEvent } from '../../services/admin.service';
@@ -7,7 +7,6 @@ import { AvatarPlaceholderComponent } from '../../shared/ui/avatar/avatar.compon
 import {
   BadgeComponent,
   CardComponent,
-  CountUpDirective,
   EmptyStateComponent, LoadErrorComponent,
   SelectComponent,
   SelectOption,
@@ -29,13 +28,12 @@ type AdminTab = 'overview' | 'suggestions';
 
 @Component({
   selector: 'app-admin-panel',
-  standalone: true,
   imports: [CountLabelPipe, 
     CommonModule, FormsModule, AvatarPlaceholderComponent, TranslatePipe,
     CardComponent, BadgeComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
     TableComponent, PaginationComponent, SegmentedControlComponent, SelectComponent, StatCardComponent,
-    CountUpDirective,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-panel.component.html',
 })
 export class AdminPanelComponent implements OnInit {

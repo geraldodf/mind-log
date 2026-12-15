@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {NgIf} from '@angular/common';
+
 import {EmptyStateComponent} from '../empty-state/empty-state.component';
 import {IconName} from '../icon/icon.component';
 
@@ -8,8 +8,7 @@ import {IconName} from '../icon/icon.component';
 // `<thead>` e o `<tbody>` inteiros; com `empty` a tabela é trocada pelo estado vazio.
 @Component({
   selector: 'app-table',
-  standalone: true,
-  imports: [NgIf, EmptyStateComponent],
+  imports: [EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     ':host { display: block; min-width: 0; }',
@@ -25,19 +24,23 @@ import {IconName} from '../icon/icon.component';
   host: {'[class.is-fill]': 'fill'},
   template: `
     <!-- A região rolável precisa de foco de teclado e de nome: sem tabindex,
-         quem navega por teclado não consegue rolar a tabela na horizontal. -->
-    <div *ngIf="!empty" class="table-scroll" tabindex="0" role="region"
-         [attr.aria-label]="ariaLabel || null"
-         [class.flex-1]="fill" [class.min-h-0]="fill">
-      <table class="ios-table" [attr.aria-label]="ariaLabel || null">
-        <ng-content select="thead"></ng-content>
-        <ng-content select="tbody"></ng-content>
-      </table>
-    </div>
-    <app-empty-state *ngIf="empty" [mascot]="false" [icon]="emptyIcon" [title]="emptyTitle" [description]="emptyDescription">
-      <ng-content select="[tableEmpty]"></ng-content>
-    </app-empty-state>
-  `,
+    quem navega por teclado não consegue rolar a tabela na horizontal. -->
+    @if (!empty) {
+      <div class="table-scroll" tabindex="0" role="region"
+        [attr.aria-label]="ariaLabel || null"
+        [class.flex-1]="fill" [class.min-h-0]="fill">
+        <table class="ios-table" [attr.aria-label]="ariaLabel || null">
+          <ng-content select="thead"></ng-content>
+          <ng-content select="tbody"></ng-content>
+        </table>
+      </div>
+    }
+    @if (empty) {
+      <app-empty-state [mascot]="false" [icon]="emptyIcon" [title]="emptyTitle" [description]="emptyDescription">
+        <ng-content select="[tableEmpty]"></ng-content>
+      </app-empty-state>
+    }
+    `,
 })
 export class TableComponent {
   @Input() empty = false;

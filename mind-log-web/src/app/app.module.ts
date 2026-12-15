@@ -4,7 +4,7 @@ import {RouterModule, RouterOutlet} from '@angular/router';
 import {AppShellComponent} from './shared/layout/app-shell/app-shell.component';
 import {TranslatePipe} from './pipes/translate.pipe';
 import {JWT_OPTIONS, JwtHelperService} from '@auth0/angular-jwt';
-import {provideHttpClient, withInterceptors} from '@angular/common/http';
+import {provideHttpClient, withInterceptors, withXhr} from '@angular/common/http';
 import {httpErrorInterceptor} from './interceptors/http-error.interceptor';
 import {authInterceptor} from './interceptors/auth.interceptor';
 import {BrowserModule} from '@angular/platform-browser';
@@ -39,11 +39,11 @@ import { ChangePasswordComponent } from './pages/auth/change-password/change-pas
     TranslatePipe
   ],
   providers: [
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     { provide: JWT_OPTIONS, useValue: JWT_OPTIONS },
     { provide: NgbDateParserFormatter, useClass: CustomDateParserFormatterService },
     JwtHelperService,
-    provideHttpClient(withInterceptors([httpErrorInterceptor, authInterceptor])),
+    provideHttpClient(withXhr(), withInterceptors([httpErrorInterceptor, authInterceptor])),
     provideAnimationsAsync(),
   ],
   exports: [],

@@ -1,5 +1,5 @@
 import {ChangeDetectionStrategy, Component, Input} from '@angular/core';
-import {NgClass, NgIf, NgTemplateOutlet} from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import {RouterLink} from '@angular/router';
 import {IconComponent, IconName} from '../icon/icon.component';
 
@@ -42,21 +42,20 @@ const SIZE_CLASSES: Record<BtnSize, string> = {
 
 @Component({
   selector: 'app-btn',
-  standalone: true,
-  imports: [IconComponent, NgClass, NgIf, NgTemplateOutlet, RouterLink],
+  imports: [IconComponent, NgClass, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <a
-      *ngIf="routerLink; else buttonTpl"
-      [routerLink]="routerLink"
-      [class]="baseClasses"
-      [ngClass]="[variantClass, sizeClass, fullWidth ? 'w-full' : '']"
-      [class.pointer-events-none]="disabled"
-      [class.opacity-40]="disabled"
-    >
-      <ng-container *ngTemplateOutlet="content"></ng-container>
-    </a>
-    <ng-template #buttonTpl>
+    @if (routerLink) {
+      <a
+        [routerLink]="routerLink"
+        [class]="baseClasses"
+        [ngClass]="[variantClass, sizeClass, fullWidth ? 'w-full' : '']"
+        [class.pointer-events-none]="disabled"
+        [class.opacity-40]="disabled"
+        >
+        <ng-container *ngTemplateOutlet="content"></ng-container>
+      </a>
+    } @else {
       <button
         [type]="type"
         [disabled]="disabled || loading"
@@ -65,17 +64,23 @@ const SIZE_CLASSES: Record<BtnSize, string> = {
         [attr.aria-label]="ariaLabel || null"
         [class]="baseClasses + ' disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none'"
         [ngClass]="[variantClass, sizeClass, fullWidth ? 'w-full' : '']"
-      >
+        >
         <ng-container *ngTemplateOutlet="content"></ng-container>
       </button>
-    </ng-template>
+    }
     <ng-template #content>
-      <app-icon name="spinner" [spin]="true" *ngIf="loading"></app-icon>
-      <app-icon *ngIf="!loading && icon && iconPosition === 'left'" [name]="icon"></app-icon>
+      @if (loading) {
+        <app-icon name="spinner" [spin]="true"></app-icon>
+      }
+      @if (!loading && icon && iconPosition === 'left') {
+        <app-icon [name]="icon"></app-icon>
+      }
       <ng-content></ng-content>
-      <app-icon *ngIf="!loading && icon && iconPosition === 'right'" [name]="icon"></app-icon>
+      @if (!loading && icon && iconPosition === 'right') {
+        <app-icon [name]="icon"></app-icon>
+      }
     </ng-template>
-  `,
+    `,
 })
 export class BtnComponent {
   @Input() variant: BtnVariant = 'primary';
