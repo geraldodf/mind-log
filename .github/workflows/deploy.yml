@@ -9,10 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Java 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
@@ -24,7 +24,7 @@ jobs:
         run: bash ./mvnw -B test
 
       - name: Set up Node 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: npm
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
@@ -52,6 +52,17 @@ jobs:
             git pull origin master
             # Each image is tagged with the commit it was built from, so a deploy can be traced and rolled back.
             export IMAGE_TAG=$(git rev-parse --short HEAD)
+            API_PORT="${{ vars.API_PORT }}"
+            WEB_PORT="${{ vars.WEB_PORT }}"
+
+            # Fails the deploy, with the container logs, when a service does not answer 200 within about 2 minutes.
+            wait_up() {
+              for i in $(seq 1 24); do
+                curl -fsS -o /dev/null "$2" && { echo "$1 is up"; return 0; }
+                sleep 5
+              done
+              echo "$1 did not answer at $2"; docker logs --tail 80 "$1"; return 1
+            }
 
             docker build -t daroz/mind-log-api:$IMAGE_TAG ./mind-log-api
             docker stop mind-log-api || true
@@ -72,14 +83,14 @@ jobs:
             GOOGLE_CLIENT_SECRET="${{ secrets.GOOGLE_CLIENT_SECRET }}" \
             OAUTH2_SUCCESS_REDIRECT_URI="${{ secrets.OAUTH2_SUCCESS_REDIRECT_URI }}" \
             ANTHROPIC_API_KEY="${{ secrets.ANTHROPIC_API_KEY }}" \
-            API_PORT="${{ vars.API_PORT }}" docker compose -f ./mind-log-api/docker-compose.yml up -d
-            sleep 5 && docker logs --tail 30 mind-log-api
+            API_PORT="$API_PORT" docker compose -f ./mind-log-api/docker-compose.yml up -d
+            wait_up mind-log-api "http://localhost:${API_PORT:-8086}/api/v1/privacy-policy"
 
             docker build -t daroz/mind-log-web:$IMAGE_TAG ./mind-log-web
             docker stop mind-log-web || true
             docker rm mind-log-web || true
-            WEB_PORT="${{ vars.WEB_PORT }}" docker compose -f ./mind-log-web/docker-compose.yml up -d
-            sleep 5 && docker logs --tail 30 mind-log-web
+            WEB_PORT="$WEB_PORT" docker compose -f ./mind-log-web/docker-compose.yml up -d
+            wait_up mind-log-web "http://localhost:${WEB_PORT:-4201}/"
 
             # Keep the 3 most recent images of each service for rollback; drop the older ones.
             for repo in daroz/mind-log-api daroz/mind-log-web; do
