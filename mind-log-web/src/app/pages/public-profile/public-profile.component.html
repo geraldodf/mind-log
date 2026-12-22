@@ -111,11 +111,11 @@
           <app-card padding="sm">
             <div class="flex flex-col gap-2">
               <div class="flex items-center justify-between">
-                <app-badge tone="primary">{{ item.mediaType.name | systemName }}</app-badge>
+                <app-badge tone="primary">{{ item.mediaTypeName | systemName }}</app-badge>
                 @if (item.feelings?.length) { <span class="text-xl">{{ item.feelings.join('') }}</span> }
               </div>
               <p class="font-semibold text-ink line-clamp-2">{{ item.title }}</p>
-              <app-status-chip class="self-start" [name]="item.status.name"></app-status-chip>
+              <app-status-chip class="self-start" [name]="item.statusName"></app-status-chip>
               @if (item.rating) { <app-rating-stars [value]="item.rating" [readonly]="true"></app-rating-stars> }
               @if (item.recommendation === 'RECOMMEND') {
                 <app-recommendation-chip class="self-start" value="RECOMMEND">{{ 'media.recommend' | translate }}</app-recommendation-chip>

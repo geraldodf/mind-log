@@ -1,3 +1,16 @@
+import { Recommendation } from '../media/user-media.interface';
+
+/** Entrada pública de um perfil: só o que a tela mostra, nunca anotações, review ou datas. */
+export interface PublicMedia {
+  id: number;
+  title: string;
+  mediaTypeName: string;
+  statusName: string;
+  rating: number | null;
+  feelings: string[];
+  recommendation: Recommendation | null;
+}
+
 export interface PublicProfile {
   id: number;
   username: string;

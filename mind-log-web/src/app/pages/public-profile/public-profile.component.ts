@@ -9,8 +9,7 @@ import { FollowService } from '../../services/follow.service';
 import { MediaTypeService } from '../../services/media-type.service';
 import { StatusService } from '../../services/status.service';
 import { AuthService } from '../../services/auth.service';
-import { PublicProfile } from '../../models/user/public-profile.interface';
-import { UserMedia } from '../../models/media/user-media.interface';
+import { PublicMedia, PublicProfile } from '../../models/user/public-profile.interface';
 import { MediaType } from '../../models/media/media-type.interface';
 import { Status } from '../../models/media/status.interface';
 import { AvatarPlaceholderComponent } from '../../shared/ui/avatar/avatar.component';
@@ -69,7 +68,7 @@ export class PublicProfileComponent implements OnInit {
   private readonly systemName = inject(SystemNamePipe);
 
   profile?: PublicProfile;
-  media: UserMedia[] = [];
+  media: PublicMedia[] = [];
   mediaTypes: MediaType[] = [];
   statuses: Status[] = [];
   loading = true;
