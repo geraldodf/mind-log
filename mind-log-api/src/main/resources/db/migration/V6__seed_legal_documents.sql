@@ -141,6 +141,7 @@ VALUES (
 <p><strong>What comes from use</strong></p>
 <ul>
 <li>who you follow and who follows you;</li>
+<li>the version and date on which you accepted these documents;</li>
 <li>recommendations you received and what you did with them;</li>
 <li>notifications and records of actions in the account;</li>
 <li>password recovery requests, with your email;</li>
@@ -249,6 +250,7 @@ VALUES (
 <p><strong>Que surgem com o uso</strong></p>
 <ul>
 <li>quem você segue e quem segue você;</li>
+<li>a versão e a data em que você aceitou estes documentos;</li>
 <li>recomendações recebidas e o que você fez com elas;</li>
 <li>avisos e registros de ações na conta;</li>
 <li>pedidos de recuperação de senha, com seu e-mail;</li>
