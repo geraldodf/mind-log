@@ -1,7 +1,6 @@
 -- Terms of Use and Privacy Policy, version 2026-12-22, in both languages.
 -- A new wording is always a new migration (set is_current of the old version to FALSE, INSERT the new one),
 -- never an UPDATE of the text: the acceptances already recorded point to these rows.
--- {{CONTROLADOR}} is literal on purpose: only the owner can name the data controller, before publishing.
 INSERT INTO legal_documents (type, version, title_en, title_pt, content_en, content_pt, is_current)
 VALUES (
     'TERMS_OF_USE',
@@ -9,7 +8,7 @@ VALUES (
     'MindLog Terms of Use',
     'Termos de Uso do MindLog',
     $legal$<h2>1. About these terms</h2>
-<p>MindLog is a free app to keep track of what you watch, read and play, maintained by {{CONTROLADOR}}. By creating an account, you agree to the rules below. If you do not agree, do not use the app.</p>
+<p>MindLog is a free app to keep track of what you watch, read and play. By creating an account, you agree to the rules below. If you do not agree, do not use the app.</p>
 
 <h2>2. Your account</h2>
 <p>You can create an account with name, username, email and password, or sign in with Google. The app is for people aged 18 or over. It is up to you to:</p>
@@ -59,7 +58,7 @@ VALUES (
 <h2>12. Contact</h2>
 <p><strong>contato@daroz.dev</strong></p>$legal$,
     $legal$<h2>1. Sobre estes termos</h2>
-<p>O MindLog é um aplicativo gratuito para registrar o que você assiste, lê e joga, mantido por {{CONTROLADOR}}. Ao criar uma conta, você concorda com as regras abaixo. Se não concordar, não use o app.</p>
+<p>O MindLog é um aplicativo gratuito para registrar o que você assiste, lê e joga. Ao criar uma conta, você concorda com as regras abaixo. Se não concordar, não use o app.</p>
 
 <h2>2. Sua conta</h2>
 <p>Você pode criar a conta com nome, nome de usuário, e-mail e senha, ou entrar com o Google. O app é para maiores de 18 anos. Cabe a você:</p>
@@ -127,7 +126,7 @@ VALUES (
 </ul>
 
 <h2>1. Who is responsible for your data</h2>
-<p>The data controller is {{CONTROLADOR}}, responsible for MindLog. The channel for any privacy matter is <strong>contato@daroz.dev</strong>.</p>
+<p>The data controller is whoever maintains MindLog. The channel for any privacy matter is <strong>contato@daroz.dev</strong>.</p>
 
 <h2>2. What data we use</h2>
 <p><strong>What you provide</strong></p>
@@ -236,7 +235,7 @@ VALUES (
 </ul>
 
 <h2>1. Quem cuida dos seus dados</h2>
-<p>O controlador dos dados é {{CONTROLADOR}}, responsável pelo MindLog. O canal para qualquer assunto de privacidade é <strong>contato@daroz.dev</strong>.</p>
+<p>O controlador dos dados é o responsável pelo MindLog. O canal para qualquer assunto de privacidade é <strong>contato@daroz.dev</strong>.</p>
 
 <h2>2. Quais dados usamos</h2>
 <p><strong>Que você informa</strong></p>

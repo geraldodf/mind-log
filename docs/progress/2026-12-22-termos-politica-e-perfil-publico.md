@@ -9,7 +9,7 @@
 - Aceite obrigatório e versionado no cadastro; conta antiga e conta do Google aceitam antes de usar o app.
 - Aceite com usuário, documento, versão e data, sem IP nem navegador; sai junto com a conta.
 - A seção 3 da Política passou a listar os campos de uma obra pública. A obra nova continua começando pública.
-- `{{CONTROLADOR}}` fica literal até o dono dar o nome.
+- Os textos apontam o responsável pelo MindLog e o canal `contato@daroz.dev`, sem nome (decisão do dono).
 - Quem não aceita consegue excluir a conta: o pedido também dá lugar a `/perfil`, com um link no diálogo, e volta quando
   a pessoa sai de lá.
 
@@ -38,8 +38,6 @@
   também consulta a API); o diálogo fecha quando outra aba já aceitou a versão nova.
 
 **Open items:**
-- O dono precisa definir `{{CONTROLADOR}}` antes de publicar. Se a V6 ainda não foi a produção, troque nela mesma;
-  depois, só com versão nova em migração nova.
 - Decisão do dono: a obra nova deve continuar começando pública?
 
 **Next step:**
