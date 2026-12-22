@@ -10,6 +10,7 @@ import {TokenRefreshToken} from "../models/auth/token-refresh-token.interface";
 import {BehaviorSubject, catchError, tap, throwError} from "rxjs";
 import {ChangePassword} from '../models/auth/change-password.interface';
 import {AcceptedDocument} from '../models/legal/legal-document.interface';
+import {PUBLIC_PATHS, targetPath} from './utils/route-paths';
 
 @Injectable({
   providedIn: 'root'
@@ -47,9 +48,14 @@ export class AuthService {
   }
 
   signOut(): void {
-    this.tokenService.clearTokens();
-    this.setAuthenticated(false);
+    this.endSession();
     this.router.navigateByUrl('login');
+  }
+
+  /** Sessão que venceu sozinha: a tela pública continua aberta, as outras vão para o login. */
+  expireSession(): void {
+    this.endSession();
+    if (!PUBLIC_PATHS.includes(targetPath(this.router))) this.router.navigateByUrl('login');
   }
 
   changePassword(data: ChangePassword) {
@@ -103,6 +109,11 @@ export class AuthService {
   getPicture(): string | null {
     const decoded = this.tokenService.getDecodedToken();
     return decoded?.picture || null;
+  }
+
+  private endSession(): void {
+    this.tokenService.clearTokens();
+    this.setAuthenticated(false);
   }
 
   private getUserRoles(): RolesEnum[] {

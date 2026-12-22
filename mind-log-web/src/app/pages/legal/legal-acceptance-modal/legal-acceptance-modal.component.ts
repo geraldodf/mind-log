@@ -1,15 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, ViewChild } from '@angular/core';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
-import { AlertComponent, BtnComponent, ModalComponent, ModalRef } from '../../../shared/ui';
+import { AlertComponent, BtnComponent, ModalComponent, ModalRef, TextLinkComponent } from '../../../shared/ui';
 import { AuthService } from '../../../services/auth.service';
 import { LegalAcceptanceService } from '../../../services/legal-acceptance.service';
 import { ErrorResponse } from '../../../models/util/error-response.interface';
 import { LegalLinksComponent } from '../legal-links/legal-links.component';
 
-/** Pedido de aceite. Só sai aceitando ou encerrando a sessão: Esc, fundo e X não fecham. */
+/**
+ * Pedido de aceite. Sai aceitando ou encerrando a sessão: Esc, fundo e X não fecham. Dá lugar à tela
+ * quando a pessoa vai ler os documentos ou excluir a conta (ver `LegalAcceptanceService`).
+ */
 @Component({
   selector: 'app-legal-acceptance-modal',
-  imports: [TranslatePipe, ModalComponent, BtnComponent, AlertComponent, LegalLinksComponent],
+  imports: [TranslatePipe, ModalComponent, BtnComponent, AlertComponent, TextLinkComponent, LegalLinksComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './legal-acceptance-modal.component.html',
 })

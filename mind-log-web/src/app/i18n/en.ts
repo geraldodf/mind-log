@@ -587,5 +587,6 @@ export const en: Record<string, string> = {
   'legal.gate.title': 'Before you continue',
   'legal.gate.text': 'To use MindLog, read and accept the Terms of Use and confirm that you have read the Privacy Policy.',
   'legal.gate.accept': 'I have read and accept',
+  'legal.gate.deleteAccount': 'I\'d rather delete my account',
   'legal.gate.signOut': 'Sign out',
 };

@@ -35,9 +35,9 @@ describe('LegalAcceptanceModalComponent', () => {
     fixture.detectChanges();
   });
 
-  it('links both documents', () => {
+  it('links both documents and the way to delete the account', () => {
     const links = [...element().querySelectorAll('a')].map(a => a.getAttribute('href'));
-    expect(links).toEqual(['/termos-de-uso', '/politica-de-privacidade']);
+    expect(links).toEqual(['/termos-de-uso', '/politica-de-privacidade', '/perfil']);
   });
 
   it('does not close on Esc or on the backdrop', fakeAsync(() => {

@@ -6,9 +6,10 @@ import { ModalRef, ModalService } from '../shared/ui';
 import { LegalAcceptanceModalComponent } from '../pages/legal/legal-acceptance-modal/legal-acceptance-modal.component';
 import { AuthService } from './auth.service';
 import { LegalService } from './legal.service';
+import { LEGAL_PATHS, targetPath } from './utils/route-paths';
 
-/** Páginas em que o pedido some, para a pessoa ler o que vai aceitar. */
-const LEGAL_PATHS = ['/termos-de-uso', '/politica-de-privacidade'];
+/** Onde o pedido some: para ler o que vai aceitar, ou para excluir a conta em vez de aceitar. */
+const FREE_PATHS = [...LEGAL_PATHS, '/perfil'];
 
 /**
  * Pede o aceite dos documentos a quem está conectado e ainda não aceitou a versão vigente: conta
@@ -64,10 +65,12 @@ export class LegalAcceptanceService {
       return;
     }
     if (!pending.length) {
-      if (!this.openRef) this.cleared.next(true);
+      // Aberto com a lista vazia: outra aba já aceitou a versão nova.
+      if (this.openRef) this.openRef.close();
+      else this.cleared.next(true);
       return;
     }
-    if (this.isLegalPage()) this.openRef?.close();
+    if (FREE_PATHS.includes(targetPath(this.router))) this.openRef?.close();
     else this.open();
   }
 
@@ -86,9 +89,5 @@ export class LegalAcceptanceService {
     this.openRef?.close();
     this.pending.set(null);
     this.cleared.next(false);
-  }
-
-  private isLegalPage(): boolean {
-    return LEGAL_PATHS.includes(this.router.url.split(/[?#]/)[0]);
   }
 }

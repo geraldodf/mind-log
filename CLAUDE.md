@@ -674,6 +674,8 @@ Regras:
 - **Aceite obrigatório no cadastro** (`acceptedDocuments`, com a versão que estava na tela; a API recusa sem ele).
   Conta antiga, conta do Google e versão nova passam pelo pedido de aceite do front (`LegalAcceptanceService`),
   antes de qualquer outro diálogo de entrada. A API não barra as demais rotas por aceite pendente.
+  O pedido dá lugar às páginas legais e a `/perfil`: quem não aceita precisa conseguir excluir a conta.
+- **Tela pública abre com sessão vencida** (`PUBLIC_PATHS`, `AuthService.expireSession`): só as outras vão para o login.
 - Grava só usuário, documento e data. **Sem IP nem navegador.** O aceite sai junto com a conta (`ON DELETE CASCADE`).
 - Mudou o que outro usuário vê de uma entrada pública (`PublicMediaDTO`)? A seção 3 da Política lista os campos: é
   versão nova do texto.

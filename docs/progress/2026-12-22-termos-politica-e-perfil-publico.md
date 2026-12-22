@@ -10,6 +10,8 @@
 - Aceite com usuário, documento, versão e data, sem IP nem navegador; sai junto com a conta.
 - A seção 3 da Política passou a listar os campos de uma obra pública. A obra nova continua começando pública.
 - `{{CONTROLADOR}}` fica literal até o dono dar o nome.
+- Quem não aceita consegue excluir a conta: o pedido também dá lugar a `/perfil`, com um link no diálogo, e volta quando
+  a pessoa sai de lá.
 
 **Decisões do agente:**
 - `PublicMediaDTO` plano (`mediaTypeName`, `statusName`), como o `RatedMediaDTO`: id, título, tipo, status, nota,
@@ -27,10 +29,13 @@
 - API: migrações V5 e V6, `LegalResource`, `LegalDocumentService`, `RecordLegalAcceptance`, `acceptedDocuments` no cadastro.
 - Web: páginas públicas, links no login, no cadastro e no perfil, caixa no cadastro, `LegalAcceptanceService` e o diálogo.
   `app-text-link` ganhou `newTab`.
-- Provado: teste do perfil público falha no código antigo; 114 testes de API e 36 do web; build de produção; V1 a V6 em
+- Provado: teste do perfil público falha no código antigo; 114 testes de API e 45 do web; build de produção; V1 a V6 em
   banco vazio e V5/V6 sobre base com usuários, em PostgreSQL 16 próprio; cadastro recusado sem aceite, parcial e com
   versão antiga; exclusão da conta apaga os aceites; telas em 390 e 1440 px no navegador embutido.
 - Não testado: login real com o Google (só a chegada pelo `/auth/callback` com conta sem aceite).
+- Correções da revisão: exclusão da conta sem aceitar; sessão vencida não tira mais ninguém de tela pública (a leitura
+  dos documentos vai sem token, e o fim da sessão só leva ao login quem está em tela protegida, porque a moldura do app
+  também consulta a API); o diálogo fecha quando outra aba já aceitou a versão nova.
 
 **Open items:**
 - O dono precisa definir `{{CONTROLADOR}}` antes de publicar. Se a V6 ainda não foi a produção, troque nela mesma;

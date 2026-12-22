@@ -15,7 +15,7 @@ const PENDING: AcceptedDocument[] = [
 describe('LegalAcceptanceService', () => {
   let session: BehaviorSubject<boolean>;
   let events: Subject<NavigationEnd>;
-  let router: { url: string; events: Subject<NavigationEnd> };
+  let router: { url: string; events: Subject<NavigationEnd>; currentNavigation: () => unknown };
   let legal: jasmine.SpyObj<LegalService>;
   let modal: jasmine.SpyObj<ModalService>;
   let refs: ModalRef[];
@@ -44,7 +44,7 @@ describe('LegalAcceptanceService', () => {
 
   beforeEach(() => {
     events = new Subject();
-    router = { url: '/', events };
+    router = { url: '/', events, currentNavigation: () => null };
     refs = [];
     legal = jasmine.createSpyObj<LegalService>('LegalService', ['getMyPending', 'accept']);
     legal.getMyPending.and.returnValue(of(PENDING));
@@ -87,6 +87,33 @@ describe('LegalAcceptanceService', () => {
     expect(cleared).toBeFalse();
     navigate('/');
     expect(modal.open).toHaveBeenCalledTimes(2);
+  });
+
+  it('steps aside on the profile, so the account can be deleted without accepting, and comes back after', () => {
+    begin();
+    let closed = false;
+    refs[0].closed.subscribe({ complete: () => closed = true });
+    navigate('/perfil');
+    expect(closed).toBeTrue();
+    expect(cleared).toBeFalse();
+    navigate('/');
+    expect(modal.open).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not ask over a legal page that is still opening', () => {
+    router.currentNavigation = () => ({ extractedUrl: '/termos-de-uso?x=1' });
+    begin();
+    expect(modal.open).not.toHaveBeenCalled();
+  });
+
+  it('closes when another tab already accepted the new version', () => {
+    begin();
+    legal.getMyPending.and.returnValue(of([]));
+    let closed = false;
+    refs[0].closed.subscribe({ complete: () => closed = true });
+    service.load();
+    expect(closed).toBeTrue();
+    expect(cleared).toBeTrue();
   });
 
   it('sends the versions on screen and does not ask again', () => {
