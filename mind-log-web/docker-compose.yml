@@ -1,6 +1,7 @@
 services:
   mind-log-web:
     container_name: mind-log-web
+    mem_limit: 128m
     image: daroz/mind-log-web:${IMAGE_TAG:-latest}
     build:
       context: .
