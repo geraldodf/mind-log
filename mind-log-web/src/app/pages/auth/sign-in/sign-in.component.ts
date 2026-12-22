@@ -9,10 +9,11 @@ import {BrandMarkComponent} from '../../../shared/ui/brand-mark/brand-mark.compo
 import {TextLinkComponent} from '../../../shared/ui/text-link/text-link.component';
 import {AlertComponent} from '../../../shared/ui/alert/alert.component';
 import {GoogleSignInComponent} from '../../../shared/ui/google-sign-in/google-sign-in.component';
+import {LegalLinksComponent} from '../../legal/legal-links/legal-links.component';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [GoogleSignInComponent, AlertComponent, TextLinkComponent, BrandMarkComponent, TranslatePipe, ReactiveFormsModule, BtnComponent, FormInputComponent],
+  imports: [GoogleSignInComponent, AlertComponent, TextLinkComponent, BrandMarkComponent, TranslatePipe, ReactiveFormsModule, BtnComponent, FormInputComponent, LegalLinksComponent],
   templateUrl: './sign-in.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './sign-in.component.scss'

@@ -1,0 +1,40 @@
+<!-- Sem sessão não há moldura do app: a página traz o próprio respiro e o caminho de volta. -->
+<div class="w-full max-w-3xl mx-auto" [class]="isAuthenticated() ? '' : 'px-4 py-8'">
+
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    @if (isAuthenticated()) {
+      <span class="text-sm text-ink-muted">{{ 'legal.title' | translate }}</span>
+    } @else {
+      <div class="flex items-center gap-3">
+        <app-brand-mark size="md"></app-brand-mark>
+        <app-text-link link="/login">{{ 'auth.signIn' | translate }}</app-text-link>
+      </div>
+    }
+    <app-segmented-control [options]="langOptions" [value]="i18n.current" [ariaLabel]="'profile.language' | translate" (selected)="setLang($event)"></app-segmented-control>
+  </div>
+
+  @if (pending()?.length) {
+    <div class="flex flex-col items-start gap-3 mb-6">
+      <app-alert variant="info" class="block w-full">{{ 'legal.pendingNote' | translate }}</app-alert>
+      <app-btn variant="primary" size="sm" routerLink="/">{{ 'legal.backToAccept' | translate }}</app-btn>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="flex flex-col gap-6" role="status" [attr.aria-label]="'common.loading' | translate">
+      <app-skeleton variant="title"></app-skeleton>
+      <app-skeleton [lines]="6"></app-skeleton>
+      <app-skeleton [lines]="6"></app-skeleton>
+    </div>
+  } @else if (!document) {
+    <app-load-error (retry)="load()"></app-load-error>
+  } @else {
+    <app-card>
+      <article [attr.lang]="i18n.current === 'pt' ? 'pt-BR' : 'en'">
+        <h1 class="font-display text-2xl md:text-3xl font-bold text-ink">{{ i18n.current === 'pt' ? document.titlePt : document.titleEn }}</h1>
+        <p class="text-sm text-ink-subtle mt-1 mb-6">{{ 'legal.version' | translate }} {{ document.version }}</p>
+        <div class="legal-content" [innerHTML]="i18n.current === 'pt' ? document.contentPt : document.contentEn"></div>
+      </article>
+    </app-card>
+  }
+</div>

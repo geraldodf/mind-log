@@ -1,6 +1,7 @@
 import {Component, computed, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {AuthService} from './services/auth.service';
 import {ThemeService} from './services/theme.service';
+import {LegalAcceptanceService} from './services/legal-acceptance.service';
 import {ModalService} from './shared/ui/modal/modal.service';
 
 @Component({
@@ -15,6 +16,7 @@ export class AppComponent implements OnInit {
   private authService = inject(AuthService);
   private themeService = inject(ThemeService);
   private modalService = inject(ModalService);
+  private legalAcceptanceService = inject(LegalAcceptanceService);
 
   /** Derivado do sinal do AuthService: o template nunca lê um campo que muda no meio da checagem. */
   readonly isAuthenticated = this.authService.isAuthenticated;
@@ -29,6 +31,7 @@ export class AppComponent implements OnInit {
       // Diálogo vive no <body>, fora do router-outlet: sem isto ficaria aberto sobre o login.
       if (!isAuthenticated) this.modalService.closeAll();
     });
+    this.legalAcceptanceService.start();
   }
 
   signOut(): void {

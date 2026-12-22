@@ -80,6 +80,15 @@
     </div>
   </app-card>
 
+  <app-card padding="none" [clip]="true" class="block">
+    <div class="px-6 py-4 border-b border-hairline">
+      <h2 class="text-base font-semibold text-ink">{{ 'legal.title' | translate }}</h2>
+    </div>
+    <div class="p-6">
+      <app-legal-links></app-legal-links>
+    </div>
+  </app-card>
+
   <app-card padding="none" tone="danger" [clip]="true" class="block">
     <div class="px-6 py-4 border-b border-danger-200 dark:border-danger-500/20">
       <h2 class="text-base font-semibold text-danger-600 dark:text-danger-400">{{ 'profile.dangerZone' | translate }}</h2>

@@ -36,7 +36,7 @@ Biblioteca única em `src/app/shared/ui/` (barrel `index.ts`). Telas só compõe
 |---|---|---|
 | `app-btn` | `variant` (`primary`, `secondary`, `danger`, `danger-solid`, `gradient`, `sidebar`), `size` (`sm`/`md`/`lg`), `icon`, `iconPosition`, `loading`, `disabled`, `fullWidth`, `type`, `routerLink` (vira `<a>`), `pressed`, `ariaLabel` | `<app-btn variant="secondary" icon="pen" [routerLink]="['/media', id, 'edit']">Editar</app-btn>` |
 | `app-icon-btn` | `icon` (obrigatório), `ariaLabel` (obrigatório na prática), `variant` (`neutral`, `primary`, `danger`, `sidebar`), `size` (`xs`–`lg`), `routerLink`, `fill`; 44 px no toque | `<app-icon-btn icon="xmark" [ariaLabel]="'common.close' \| translate" (click)="close()"></app-icon-btn>` |
-| `app-text-link` | `link`, `size` (`xs`/`sm`/`base`), `icon` (depois do texto) | `<app-text-link link="/media" size="xs" icon="arrow-right">Ver todos</app-text-link>` |
+| `app-text-link` | `link`, `size` (`xs`/`sm`/`base`), `icon` (depois do texto), `newTab` (outra aba, para não perder um formulário em curso) | `<app-text-link link="/media" size="xs" icon="arrow-right">Ver todos</app-text-link>` |
 | `app-google-sign-in` | `label` | `<app-google-sign-in [label]="'auth.signInWithGoogle' \| translate"></app-google-sign-in>` |
 
 ### Formulários
@@ -48,7 +48,7 @@ Biblioteca única em `src/app/shared/ui/` (barrel `index.ts`). Telas só compõe
 | `app-select` | `options` (`{value, label, icon?}`), `label`, `placeholder`, `required`, `invalid`, `errorMessage`, `hint`, `ariaLabel`; listbox com teclado completo | `<app-select [(ngModel)]="statusId" [options]="opts" [label]="'media.status' \| translate"></app-select>` |
 | `app-date-picker-input` | `label`, `required`, `id`, `ariaLabel` | `<app-date-picker-input formControlName="startDate" [label]="..."></app-date-picker-input>` |
 | `app-file-input` | `label`, `file` (arquivo escolhido, do consumidor), `accept`, `hint`, `required`, `invalid`, `errorMessage`, `disabled`, `(fileChange)` (`File` ou `null` ao remover); clique ou arrastar, teclado e leitor de tela pelo `<input type="file">` nativo; tamanho e tipo validados por quem usa | `<app-file-input [label]="..." accept=".csv" [file]="file" [invalid]="!!error" [errorMessage]="error" (fileChange)="pick($event)"></app-file-input>` |
-| `app-checkbox` | `label`, `required`, `invalid`, `errorMessage`, `(valueChange)` | `<app-checkbox [label]="role" (valueChange)="toggle($event)"></app-checkbox>` |
+| `app-checkbox` | `label` (ou conteúdo projetado, para rótulo com link), `required`, `invalid`, `errorMessage`, `(valueChange)` | `<app-checkbox [label]="role" (valueChange)="toggle($event)"></app-checkbox>` |
 | `app-toggle` | `label`/`ariaLabel`, `(valueChange)`; `role="switch"` | `<app-toggle formControlName="isFavorite" [ariaLabel]="..."></app-toggle>` |
 | `app-segmented-control` | `options` (`{value, label, icon?}`), `value`, `variant` (`pill`/`underline`), `ariaLabel`, `(selected)`; indicador desliza | `<app-segmented-control [options]="tabs" [value]="tab" (selected)="selectTab($event)"></app-segmented-control>` |
 | `app-field-group` | `label`, `required`, `hint`, `errorMessage`, `labelId`; `role="group"` para grupo de controles | `<app-field-group [label]="'media.rating' \| translate"><app-rating-stars ...></app-rating-stars></app-field-group>` |

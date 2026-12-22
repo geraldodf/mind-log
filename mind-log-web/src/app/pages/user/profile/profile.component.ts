@@ -19,10 +19,11 @@ import {I18nService, Lang} from '../../../services/i18n.service';
 import {ConfirmationDialogService} from '../../../services/confirmation-dialog.service';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
 import {AvatarPlaceholderComponent} from '../../../shared/ui/avatar/avatar.component';
+import {LegalLinksComponent} from '../../legal/legal-links/legal-links.component';
 
 @Component({
   selector: 'app-profile',
-  imports: [LoadErrorComponent, SkeletonComponent, 
+  imports: [LoadErrorComponent, SkeletonComponent, LegalLinksComponent,
     CardComponent,
     BtnComponent,
     PageHeaderComponent,

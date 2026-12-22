@@ -110,7 +110,8 @@ public class UserService {
      * Deletes the authenticated user's account.
      * ACCOUNT_DELETED is logged before deletion so the user FK can be set.
      * system_events.user_id is then nullified automatically by ON DELETE SET NULL.
-     * Everything else (user_media, notifications, media_types, statuses, users_roles, follows)
+     * Everything else (user_media, notifications, media_types, statuses, users_roles, follows,
+     * user_legal_acceptances)
      * is handled by DB CASCADE.
      */
     @Transactional

@@ -26,6 +26,16 @@ const routes: Routes = [
     loadComponent: () => import('./pages/auth/auth-callback/auth-callback.component').then(m => m.AuthCallbackComponent),
   },
   {
+    path: 'termos-de-uso',
+    loadComponent: () => import('./pages/legal/legal-document/legal-document.component').then(m => m.LegalDocumentComponent),
+    data: {type: 'TERMS_OF_USE'},
+  },
+  {
+    path: 'politica-de-privacidade',
+    loadComponent: () => import('./pages/legal/legal-document/legal-document.component').then(m => m.LegalDocumentComponent),
+    data: {type: 'PRIVACY_POLICY'},
+  },
+  {
     path: '',
     loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent),
     canActivate: [authGuard],

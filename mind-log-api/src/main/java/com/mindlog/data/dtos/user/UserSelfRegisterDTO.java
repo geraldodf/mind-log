@@ -1,10 +1,16 @@
 package com.mindlog.data.dtos.user;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.mindlog.data.dtos.legal.AcceptedDocumentDTO;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.List;
 
 public record UserSelfRegisterDTO(
         @NotBlank(message = "Campo Nome é obrigatório.")
@@ -24,6 +30,10 @@ public record UserSelfRegisterDTO(
         @NotBlank(message = "Campo Senha é obrigatório.")
         @Size(min = 8, max = 30, message = "É necessário informar uma senha entre 8 e 30 caracteres.")
         @Pattern(regexp = "^[^\\s]*$", message = "Senha não pode conter espaços.")
-        String password
+        String password,
+
+        // Sem isto a API criaria conta sem aceite para quem chamasse o endpoint por fora da tela.
+        @NotEmpty(message = "É necessário aceitar os Termos de Uso e a Política de Privacidade.")
+        List<@Valid @NotNull AcceptedDocumentDTO> acceptedDocuments
 ) {
 }

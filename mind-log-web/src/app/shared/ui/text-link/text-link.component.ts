@@ -22,7 +22,7 @@ const SIZE_CLASSES: Record<TextLinkSize, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [':host { display: inline-flex; }'],
   template: `
-    <a [routerLink]="link"
+    <a [routerLink]="link" [target]="newTab ? '_blank' : undefined"
        class="inline-flex items-center gap-1 font-semibold text-link hover:text-link-hover no-underline rounded-chip
               transition-[color] duration-fast ease-inout"
        [ngClass]="sizeClass">
@@ -38,6 +38,8 @@ export class TextLinkComponent {
   @Input() size: TextLinkSize = 'sm';
   /** Ícone depois do texto (ex.: `arrow-right` em "Ver todos"). */
   @Input() icon?: IconName;
+  /** Abre em outra aba: para ler algo sem perder o formulário em curso. */
+  @Input() newTab = false;
 
   get sizeClass(): string {
     return SIZE_CLASSES[this.size];

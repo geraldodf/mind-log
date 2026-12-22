@@ -552,6 +552,8 @@ export const en: Record<string, string> = {
   'apiError.username_invalid': 'Use only lowercase letters, numbers, dot and underscore.',
   'apiError.wrong_password': 'Current password is incorrect.',
   'apiError.same_password': 'The new password must be different from the current one.',
+  'apiError.legal_not_accepted': 'You need to accept the Terms of Use and the Privacy Policy.',
+  'apiError.legal_outdated': 'The documents were updated. Read the new version and accept again.',
   'apiError.validation': 'Check this field.',
   'error.unauthorized': 'Your session ended. Sign in again.',
   'error.forbidden': 'You don\'t have permission to do that.',
@@ -571,4 +573,19 @@ export const en: Record<string, string> = {
   'admin.entries.one': 'entry',
   'notifications.unread.one': 'unread',
   'ui.filtersActive.one': 'active',
+
+  // ── Legal ───────────────────────────────────────────────────────────────────
+  'legal.title': 'Terms and privacy',
+  'legal.terms': 'Terms of Use',
+  'legal.privacy': 'Privacy Policy',
+  'legal.version': 'Version',
+  'legal.accept.terms': 'I have read and accept the',
+  'legal.accept.privacy': 'and have read the',
+  'legal.accept.required': 'You need to accept to create your account.',
+  'legal.pendingNote': 'To use the app, you still need to accept the Terms of Use and the Privacy Policy.',
+  'legal.backToAccept': 'Back to accept',
+  'legal.gate.title': 'Before you continue',
+  'legal.gate.text': 'To use MindLog, read and accept the Terms of Use and confirm that you have read the Privacy Policy.',
+  'legal.gate.accept': 'I have read and accept',
+  'legal.gate.signOut': 'Sign out',
 };

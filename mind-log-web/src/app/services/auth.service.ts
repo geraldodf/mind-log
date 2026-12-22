@@ -9,6 +9,7 @@ import {Router} from "@angular/router";
 import {TokenRefreshToken} from "../models/auth/token-refresh-token.interface";
 import {BehaviorSubject, catchError, tap, throwError} from "rxjs";
 import {ChangePassword} from '../models/auth/change-password.interface';
+import {AcceptedDocument} from '../models/legal/legal-document.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -35,8 +36,8 @@ export class AuthService {
     return this.http.post<AuthenticationResponse>(`${this.RESOURCE_PATH}/token`, { "username": username, "password": password });
   }
 
-  register(name: string, username: string, email: string, password: string) {
-    return this.http.post<void>(`${this.RESOURCE_PATH}/register`, { name, username, email, password });
+  register(name: string, username: string, email: string, password: string, acceptedDocuments: AcceptedDocument[]) {
+    return this.http.post<void>(`${this.RESOURCE_PATH}/register`, { name, username, email, password, acceptedDocuments });
   }
 
   signInStoreToken(token: AuthenticationResponse): void {

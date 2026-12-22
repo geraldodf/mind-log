@@ -63,7 +63,7 @@
           [errorMessage]="'auth.passwordRule' | translate"></app-form-input>
         </div>
 
-        <div class="mb-6">
+        <div class="mb-4">
           <app-form-input id="sign-up-confirm-password" formControlName="confirmPassword"
             [label]="'auth.confirmPassword' | translate"
             icon="lock"
@@ -71,6 +71,24 @@
             type="password" [passwordToggle]="true" autocomplete="new-password"
             [invalid]="(form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) || passwordMismatch"
           [errorMessage]="passwordMismatch ? ('auth.passwordsDoNotMatch' | translate) : ''"></app-form-input>
+        </div>
+
+        <div class="mb-6">
+          @if (documentsError) {
+            <app-load-error [compact]="true" [mascot]="false" (retry)="loadDocuments()"></app-load-error>
+          } @else {
+            <!-- Em outra aba: ler os documentos não pode custar o que já foi digitado. -->
+            <app-checkbox id="sign-up-accepted" formControlName="accepted" [required]="true"
+              [invalid]="form.controls.accepted.touched && form.controls.accepted.invalid"
+              [errorMessage]="'legal.accept.required' | translate">
+              <span>
+                {{ 'legal.accept.terms' | translate }}
+                <app-text-link link="/termos-de-uso" [newTab]="true">{{ 'legal.terms' | translate }}</app-text-link>
+                {{ 'legal.accept.privacy' | translate }}
+                <app-text-link link="/politica-de-privacidade" [newTab]="true">{{ 'legal.privacy' | translate }}</app-text-link>
+              </span>
+            </app-checkbox>
+          }
         </div>
 
         <app-btn variant="gradient" type="submit" size="lg" [fullWidth]="true" [loading]="submitting" [disabled]="success">

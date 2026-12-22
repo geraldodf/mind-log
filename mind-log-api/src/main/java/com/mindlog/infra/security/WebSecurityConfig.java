@@ -66,7 +66,7 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/auth/recover-password").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/v1/auth/reset-password").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/v1/privacy-policy").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/legal/documents", "/v1/legal/documents/*").permitAll()
                         .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
                         .requestMatchers("/error").anonymous()
                         .anyRequest()

@@ -1,0 +1,17 @@
+<app-modal [open]="true" [ariaLabel]="'legal.gate.title' | translate" [closeOnBackdrop]="false" [canClose]="canClose"
+           [hasFooter]="true" (closed)="modalRef.close()">
+
+  <div class="flex flex-col gap-4">
+    <h2 class="text-lg font-semibold tracking-tight text-ink">{{ 'legal.gate.title' | translate }}</h2>
+    <p class="text-sm">{{ 'legal.gate.text' | translate }}</p>
+    <app-legal-links></app-legal-links>
+    @if (errorMessage) {
+      <app-alert>{{ errorMessage }}</app-alert>
+    }
+  </div>
+
+  <div modalFooter class="flex w-full flex-wrap items-center justify-between gap-3">
+    <app-btn variant="secondary" (click)="signOut()">{{ 'legal.gate.signOut' | translate }}</app-btn>
+    <app-btn variant="primary" icon="check" [loading]="saving" (click)="accept()">{{ 'legal.gate.accept' | translate }}</app-btn>
+  </div>
+</app-modal>

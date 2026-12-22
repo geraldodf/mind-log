@@ -84,7 +84,7 @@ jobs:
             OAUTH2_SUCCESS_REDIRECT_URI="${{ secrets.OAUTH2_SUCCESS_REDIRECT_URI }}" \
             ANTHROPIC_API_KEY="${{ secrets.ANTHROPIC_API_KEY }}" \
             API_PORT="$API_PORT" docker compose -f ./mind-log-api/docker-compose.yml up -d
-            wait_up mind-log-api "http://localhost:${API_PORT:-8086}/api/v1/privacy-policy"
+            wait_up mind-log-api "http://localhost:${API_PORT:-8086}/api/v1/legal/documents"
 
             docker build -t daroz/mind-log-web:$IMAGE_TAG ./mind-log-web
             docker stop mind-log-web || true

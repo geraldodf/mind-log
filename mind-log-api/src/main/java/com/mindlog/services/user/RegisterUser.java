@@ -8,6 +8,7 @@ import com.mindlog.data.models.User;
 import com.mindlog.repositories.RoleRepository;
 import com.mindlog.repositories.UserRepository;
 import com.mindlog.services.audit.AuditService;
+import com.mindlog.services.legal.RecordLegalAcceptance;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -29,9 +30,12 @@ public class RegisterUser {
     private final CheckAvailabilityEmail checkAvailabilityEmail;
     private final CheckAvailabilityUsername checkAvailabilityUsername;
     private final AuditService auditService;
+    private final RecordLegalAcceptance recordLegalAcceptance;
 
     public void perform(UserSelfRegisterDTO dto, UUID uuid) {
         log.info("perform: {}", uuid);
+
+        recordLegalAcceptance.requireAllTypes(dto.acceptedDocuments());
 
         if (!checkAvailabilityEmail.perform(dto.email())) {
             log.error("Email already in use: {}", uuid);
@@ -56,6 +60,8 @@ public class RegisterUser {
         user.getRoles().add(userRole);
 
         userRepository.save(user);
+        // Mesma transação: aceite que falhe desfaz a conta.
+        recordLegalAcceptance.perform(user, dto.acceptedDocuments(), uuid);
         auditService.log("ACCOUNT_CREATED");
         log.info("User registered successfully: {}", uuid);
     }

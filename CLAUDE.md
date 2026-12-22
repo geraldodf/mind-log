@@ -27,22 +27,22 @@ mind-log/
 │   │   ├── MindLogApplication.java             # Entry point
 │   │   ├── data/
 │   │   │   ├── dtos/              # DTOs por domínio (auth, follow, mediatype, status, usermedia, etc.)
-│   │   │   ├── enums/             # Recommendation, RecommendationStatus, RolesENUM, SuggestionStatus, AuthProvider
+│   │   │   ├── enums/             # LegalDocumentType, Recommendation, RecommendationStatus, RolesENUM, SuggestionStatus, AuthProvider
 │   │   │   ├── models/            # Entidades JPA: User, UserMedia, MediaType, Status,
 │   │   │   │                      #   Follow, Notification, Suggestion, SystemEvent, Role, PasswordRecoverToken,
-│   │   │   │                      #   MediaRecommendation, RecommendationBatch
+│   │   │   │                      #   MediaRecommendation, RecommendationBatch, LegalDocument, UserLegalAcceptance
 │   │   │   └── converters/        # StringListConverter, NewlineListConverter
 │   │   ├── infra/ai/              # LlmProvider (porta), AnthropicLlmProvider, AiConfig (escolha por configuração)
 │   │   ├── infra/security/        # Spring Security, JWT filters, OAuth2SuccessHandler,
 │   │   │                          #   CookieOAuth2AuthorizationRequestRepository
-│   │   ├── repositories/          # Spring Data JPA repositories (11 repositórios)
+│   │   ├── repositories/          # Spring Data JPA repositories (14 repositórios)
 │   │   ├── resources/             # REST controllers (@RestController)
 │   │   │   ├── AdminResource.java
 │   │   │   ├── AuthResource.java
 │   │   │   ├── FollowResource.java
+│   │   │   ├── LegalResource.java
 │   │   │   ├── MediaTypeResource.java
 │   │   │   ├── NotificationResource.java
-│   │   │   ├── PrivacyPolicyResource.java
 │   │   │   ├── PublicProfileResource.java
 │   │   │   ├── RecommendationResource.java
 │   │   │   ├── StatusResource.java
@@ -55,6 +55,7 @@ mind-log/
 │   │       ├── admin/             # AdminService
 │   │       ├── audit/             # AuditService, SystemEventService
 │   │       ├── follow/            # FollowService
+│   │       ├── legal/             # LegalDocumentService, RecordLegalAcceptance
 │   │       ├── mediatype/         # MediaTypeService
 │   │       ├── notification/      # NotificationService, NotificationScheduler
 │   │       ├── profile/           # PublicProfileService
@@ -66,7 +67,7 @@ mind-log/
 │   ├── src/main/resources/
 │   │   ├── application.properties
 │   │   ├── application-dev.properties
-│   │   └── db/migration/          # V1__init.sql ... V4__add_media_recommendations.sql
+│   │   └── db/migration/          # V1__init.sql ... V6__seed_legal_documents.sql
 │   ├── docker/                    # Dockerfiles para dev e prod
 │   ├── docker-compose.yml
 │   ├── Dockerfile                 # Multi-stage: Maven + JRE 25
@@ -660,7 +661,22 @@ Regras:
   não valida é descartado e nada vindo do modelo vira ação. Toda função nova de IA segue as mesmas regras e
   ganha teste com títulos maliciosos.
 - Só título, tipo, nota e recomendação saem do sistema; nunca notas, review nem feelings. A política de
-  privacidade (`PrivacyPolicyResource`) descreve isso.
+  privacidade (tabela `legal_documents`) descreve isso.
+
+---
+
+## Documentos legais (Termos de Uso e Política de Privacidade)
+
+- **Um texto só no ar**: o de `legal_documents`, nos dois idiomas, servido por `GET /v1/legal/documents[/{type}]`
+  (público) e mostrado em `/termos-de-uso` e `/politica-de-privacidade`. Nunca copiar o texto para o front.
+- **Texto novo = versão nova, em migração nova** (`INSERT` da versão e `is_current = FALSE` na antiga). Nunca
+  `UPDATE` do texto: os aceites apontam para a linha.
+- **Aceite obrigatório no cadastro** (`acceptedDocuments`, com a versão que estava na tela; a API recusa sem ele).
+  Conta antiga, conta do Google e versão nova passam pelo pedido de aceite do front (`LegalAcceptanceService`),
+  antes de qualquer outro diálogo de entrada. A API não barra as demais rotas por aceite pendente.
+- Grava só usuário, documento e data. **Sem IP nem navegador.** O aceite sai junto com a conta (`ON DELETE CASCADE`).
+- Mudou o que outro usuário vê de uma entrada pública (`PublicMediaDTO`)? A seção 3 da Política lista os campos: é
+  versão nova do texto.
 
 ---
 

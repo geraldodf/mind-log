@@ -552,6 +552,8 @@ export const pt: Record<string, string> = {
   'apiError.username_invalid': 'Use só letras minúsculas, números, ponto e sublinhado.',
   'apiError.wrong_password': 'Senha atual incorreta.',
   'apiError.same_password': 'A nova senha precisa ser diferente da atual.',
+  'apiError.legal_not_accepted': 'É preciso aceitar os Termos de Uso e a Política de Privacidade.',
+  'apiError.legal_outdated': 'Os documentos foram atualizados. Leia a nova versão e aceite de novo.',
   'apiError.validation': 'Confira este campo.',
   'error.unauthorized': 'Sua sessão terminou. Entre de novo.',
   'error.forbidden': 'Você não tem permissão para fazer isso.',
@@ -571,4 +573,19 @@ export const pt: Record<string, string> = {
   'admin.entries.one': 'entrada',
   'notifications.unread.one': 'não lida',
   'ui.filtersActive.one': 'ativo',
+
+  // ── Legal ───────────────────────────────────────────────────────────────────
+  'legal.title': 'Termos e privacidade',
+  'legal.terms': 'Termos de Uso',
+  'legal.privacy': 'Política de Privacidade',
+  'legal.version': 'Versão',
+  'legal.accept.terms': 'Li e aceito os',
+  'legal.accept.privacy': 'e li a',
+  'legal.accept.required': 'É preciso aceitar para criar a conta.',
+  'legal.pendingNote': 'Para usar o app, falta aceitar os Termos de Uso e a Política de Privacidade.',
+  'legal.backToAccept': 'Voltar e aceitar',
+  'legal.gate.title': 'Antes de continuar',
+  'legal.gate.text': 'Para usar o MindLog, leia e aceite os Termos de Uso e confirme que leu a Política de Privacidade.',
+  'legal.gate.accept': 'Li e aceito',
+  'legal.gate.signOut': 'Sair',
 };

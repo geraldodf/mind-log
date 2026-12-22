@@ -1,8 +1,10 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserMediaService } from '../../services/user-media.service';
 import { NotificationService } from '../../services/notification.service';
+import { LegalAcceptanceService } from '../../services/legal-acceptance.service';
 import { OnboardingService } from '../../services/onboarding.service';
 import { RetrospectiveService } from '../../services/retrospective.service';
 import { bannerYear } from '../retrospective/retrospective-window';
@@ -44,6 +46,8 @@ export class HomeComponent implements OnInit {
   private readonly userMediaService = inject(UserMediaService);
   private readonly notificationService = inject(NotificationService);
   private readonly onboardingService = inject(OnboardingService);
+  private readonly legalAcceptanceService = inject(LegalAcceptanceService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly retrospectiveService = inject(RetrospectiveService);
 
   recent: UserMedia[] = [];
@@ -58,7 +62,9 @@ export class HomeComponent implements OnInit {
   upcomingError = false;
 
   ngOnInit(): void {
-    this.onboardingService.openIfNeeded();
+    // O aceite dos documentos vem antes das boas-vindas: nunca os dois diálogos juntos.
+    this.legalAcceptanceService.cleared$.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.onboardingService.openIfNeeded());
     this.load();
     this.notificationService.getUnreadCount().subscribe(count => this.unreadCount = count);
     // O aviso é um extra: se a consulta falhar, a home segue sem ele.

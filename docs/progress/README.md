@@ -10,3 +10,4 @@ Se uma tarefa continua trabalho já registrado, a entrada existente é estendida
 | 2026-11-05 | Contagem de número (`appCountUp`) e cascata de entrada (`.stagger-in`) no dashboard, admin e perfil público | [2026-11-05-count-up-cascata-entrada.md](2026-11-05-count-up-cascata-entrada.md) |
 | 2026-11-19 | Retrospectiva do ano (API de agregação, telas animadas, compartilhar em imagem, aviso na home) | [2026-11-19-retrospectiva-do-ano.md](2026-11-19-retrospectiva-do-ano.md) |
 | 2026-12-01 | `app-select` não selecionava opção com o mouse: `trackBy` no `*ngFor` das opções | [2026-12-01-select-opcoes-nao-selecionam.md](2026-12-01-select-opcoes-nao-selecionam.md) |
+| 2026-12-22 | Termos, Política de Privacidade, aceite versionado e campos do perfil público | [2026-12-22-termos-politica-e-perfil-publico.md](2026-12-22-termos-politica-e-perfil-publico.md) |

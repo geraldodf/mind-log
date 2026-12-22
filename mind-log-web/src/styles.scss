@@ -417,6 +417,19 @@ html.dark {
     }
   }
 
+  // ── Documento legal ───────────────────────────────────────────────────────────
+  // O texto chega da API em HTML (`[innerHTML]`), sem classes: o estilo só pode ser por elemento.
+  .legal-content {
+    @apply flex flex-col gap-4 text-base text-ink-muted break-words;
+
+    h2 { @apply text-lg font-semibold text-ink mt-4; }
+    ul { @apply flex flex-col gap-2 list-disc pl-6; }
+    strong { @apply font-semibold text-ink; }
+    table { @apply w-full border-collapse text-sm text-left; }
+    th { @apply p-3 align-top font-semibold text-ink border border-hairline bg-surface-sunken; }
+    td { @apply p-3 align-top border border-hairline; }
+  }
+
   // ── CDK Drag & Drop ───────────────────────────────────────────────────────────
   // Preview e placeholder são criados pelo CDK fora do template (preview no <body>),
   // por isso o estilo é global. Elevação do item arrastado: shadow-lg.
