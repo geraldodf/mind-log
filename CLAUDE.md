@@ -8,6 +8,10 @@ Catálogo de componentes com API: `mind-log-web/COMPONENTS.md`. Mascote: `mind-l
 It allows users to track any type of media they consume: movies, series, books, games, courses, podcasts, and more.
 The platform is generic and extensible, designed to eventually support public profiles similar to MyAnimeList or Letterboxd.
 
+**Aplicativo de uso fechado (decisão do dono, 2026-12-23):** o MindLog é só para quem recebeu acesso. O cadastro continua
+aberto, mas as telas de cadastro e login avisam que o uso é fechado e que não há recuperação de senha. Não proponha nem implemente
+recuperação por e-mail; se a decisão mudar, tire o aviso junto.
+
 ---
 
 ## Tech Stack

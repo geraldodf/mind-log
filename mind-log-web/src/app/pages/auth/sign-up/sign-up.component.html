@@ -13,6 +13,10 @@
 
     <div class="bg-surface-card border border-hairline rounded-panel p-8 shadow-lg">
 
+      <app-alert variant="info" class="block mb-6" [title]="'auth.closedAccessTitle' | translate">
+        {{ 'auth.closedAccessNotice' | translate }}
+      </app-alert>
+
       @if (success) {
         <app-alert variant="success" class="block mb-6">{{ 'auth.accountCreated' | translate }}</app-alert>
       }
