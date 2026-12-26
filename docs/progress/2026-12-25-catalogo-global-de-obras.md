@@ -116,7 +116,26 @@ cujo nome canônico é "Dune"** — que é a promessa central da feature. Cadast
 aceite da versão nova dos documentos também respondeu certo, e `legal_documents` ficou com a versão
 2026-12-22 fora do ar e a 2026-12-25 em vigor, uma por tipo.
 
+**QA no navegador** (agente `qa`, navegador embutido)
+
+Primeira passada: reprovou com três defeitos, todos reais e corrigidos em `9155743`.
+
+1. **Criar obra nova não salvava** (bloqueava o passo 3). Escrever `required` junto de
+   `formControlName` liga o `RequiredValidator` do Angular, não só o asterisco do rótulo, e o
+   controle guarda o **id da obra**, vazio de propósito enquanto a pessoa cria uma. O formulário
+   ficava inválido e o botão salvar não fazia nada nem dizia nada. O `app-autocomplete` ganhou
+   `requiredMark`.
+2. **`GET /v1/works/enrichment` dava 500.** Ler o papel percorria a coleção `roles` LAZY de um
+   usuário já destacado, com `open-in-view` desligado. Agora `AuthService.isAdmin` lê o papel por
+   consulta, e qualquer chamador fora de transação está seguro.
+3. **O painel de sugestões reabria** por cima dos campos de baixo depois de clicar numa sugestão:
+   fechar devolve o foco ao campo, e o campo abre no foco quando há texto.
+
+Segunda passada: **aprovado**. Obra nova salva ("Arcane" virou obra e entrada), o asterisco segue
+no rótulo, título vazio continua recusado, o painel não reabre (mouse e teclado) e o endpoint do
+enriquecimento responde 200 com a IA desligada. Nenhum erro novo de console.
+
 **Próximo passo**
 
-QA na tela (o dono pediu), depois a decisão dele sobre o deploy, que precisa de backup do banco por
-causa da `V7`.
+A decisão do dono sobre o deploy, que precisa de backup do banco por causa da `V7`. Nada foi
+empurrado.
