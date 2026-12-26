@@ -50,7 +50,9 @@ ALTER TABLE user_media
 
 INSERT INTO works (media_type_id, canonical_title, next_release_date, created_at, updated_at)
 SELECT media_type_id,
-       MIN(trim(title)),
+       -- O nome de quem cadastrou primeiro, não o menor da ordenação: com "Dune" e "dune" na mesma
+       -- caixa-insensível, MIN() devolveria "dune" e o catálogo nasceria com o nome em minúsculas.
+       (array_agg(trim(title) ORDER BY created_at, id))[1],
        MAX(next_release_date),
        NOW(),
        NOW()
