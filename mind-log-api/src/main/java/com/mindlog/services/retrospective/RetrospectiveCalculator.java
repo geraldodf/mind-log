@@ -72,7 +72,7 @@ public final class RetrospectiveCalculator {
                 ratedCount,
                 topFeelings(feelings),
                 recommended,
-                lowData ? completed.stream().map(UserMedia::getTitle).toList() : List.of()
+                lowData ? completed.stream().map(m -> m.getWork().getCanonicalTitle()).toList() : List.of()
         );
     }
 
@@ -103,7 +103,7 @@ public final class RetrospectiveCalculator {
                 .filter(m -> m.getRating() != null)
                 .sorted(order)
                 .limit(TOP_RATED_SIZE)
-                .map(m -> new RatedMediaDTO(m.getId(), m.getTitle(), m.getMediaType().getName(), m.getMediaType().getIsSystem(),
+                .map(m -> new RatedMediaDTO(m.getId(), m.getWork().getCanonicalTitle(), m.getMediaType().getName(), m.getMediaType().getIsSystem(),
                         m.getRating(), Boolean.TRUE.equals(m.getIsFavorite())))
                 .toList();
     }

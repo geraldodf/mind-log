@@ -17,6 +17,7 @@ import com.mindlog.repositories.StatusRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.work.WorkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,8 +37,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Importa o histórico de outra plataforma. O MindLog não tem catálogo (o título é texto livre), então
- * não há busca externa: cada entrada nasce com o título do arquivo, sempre PRIVATE. Duplicado (mesmo tipo e
+ * Importa o histórico de outra plataforma. Não há busca externa: cada título do arquivo vira (ou reusa)
+ * uma obra do catálogo global, e a entrada nasce sempre PRIVATE. Duplicado (mesmo tipo e
  * mesmo título normalizado) é pulado e contado; linha ruim é listada e o resto segue.
  */
 @Slf4j
@@ -56,6 +57,7 @@ public class ImportService {
     private final UserMediaRepository userMediaRepository;
     private final MediaTypeRepository mediaTypeRepository;
     private final StatusRepository statusRepository;
+    private final WorkService workService;
     private final AuthService authService;
 
     /** Lê o arquivo e diz o que seria feito; não grava nada. */
@@ -176,7 +178,7 @@ public class ImportService {
     private UserMedia toMedia(ImportedEntry e, User user, MediaType type, Status status) {
         UserMedia media = new UserMedia();
         media.setUser(user);
-        media.setTitle(e.title());
+        media.setWork(workService.findOrCreate(type, e.title(), null, user));
         media.setMediaType(type);
         media.setStatus(status);
         media.setRating(e.rating());

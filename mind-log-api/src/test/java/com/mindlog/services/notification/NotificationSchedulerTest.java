@@ -1,6 +1,7 @@
 package com.mindlog.services.notification;
 
 import com.mindlog.data.models.*;
+import com.mindlog.support.Works;
 import com.mindlog.repositories.NotificationRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import org.junit.jupiter.api.Test;
@@ -38,11 +39,10 @@ class NotificationSchedulerTest {
 
         UserMedia media = new UserMedia();
         media.setId(1L);
-        media.setTitle("Attack on Titan");
+        media.setWork(Works.of("Attack on Titan", LocalDate.now()));
         media.setUser(user);
         media.setMediaType(type);
         media.setStatus(status);
-        media.setNextReleaseDate(LocalDate.now());
         media.setVisibility(com.mindlog.data.enums.Visibility.PRIVATE);
 
         when(userMediaRepository.findByNextReleaseDate(LocalDate.now())).thenReturn(List.of(media));
@@ -68,11 +68,10 @@ class NotificationSchedulerTest {
 
         UserMedia media = new UserMedia();
         media.setId(1L);
-        media.setTitle("Attack on Titan");
+        media.setWork(Works.of("Attack on Titan", LocalDate.now()));
         media.setUser(user);
         media.setMediaType(type);
         media.setStatus(status);
-        media.setNextReleaseDate(LocalDate.now());
         media.setVisibility(com.mindlog.data.enums.Visibility.PRIVATE);
 
         when(userMediaRepository.findByNextReleaseDate(LocalDate.now())).thenReturn(List.of(media));

@@ -6,6 +6,7 @@ import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.Status;
 import com.mindlog.data.models.User;
 import com.mindlog.data.models.UserMedia;
+import com.mindlog.support.Works;
 import com.mindlog.repositories.FollowRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.UserRepository;
@@ -85,7 +86,7 @@ class PublicProfileServiceTest {
         UserMedia media = new UserMedia();
         media.setId(10L);
         media.setUser(owner);
-        media.setTitle("Dune");
+        media.setWork(Works.of("Dune", LocalDate.of(2026, 5, 6)));
         media.setMediaType(type);
         media.setStatus(status);
         media.setRating(5);
@@ -93,7 +94,6 @@ class PublicProfileServiceTest {
         media.setRecommendation(Recommendation.RECOMMEND);
         media.setStartDate(LocalDate.of(2026, 1, 2));
         media.setEndDate(LocalDate.of(2026, 3, 4));
-        media.setNextReleaseDate(LocalDate.of(2026, 5, 6));
         media.setNotes("private note");
         media.setReview("private review");
         media.setVisibility(Visibility.PUBLIC);

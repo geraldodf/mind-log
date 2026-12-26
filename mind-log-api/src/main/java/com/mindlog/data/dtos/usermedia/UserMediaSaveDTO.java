@@ -9,9 +9,14 @@ import java.util.List;
 
 /**
  * Single DTO for both creating and updating a media entry.
+ *
+ * <p>A entrada aponta para uma obra do catálogo: mande {@code workId} quando o usuário escolheu
+ * uma obra que já existe, ou {@code title} para criar (ou reusar) a obra com esse nome dentro do
+ * tipo de mídia. Um dos dois é obrigatório; com os dois, o id ganha.
  */
 public record UserMediaSaveDTO(
-        @NotBlank(message = "Title is required")
+        Long workId,
+
         @Size(max = 255, message = "Title must not exceed 255 characters")
         String title,
 
@@ -33,6 +38,7 @@ public record UserMediaSaveDTO(
 
         LocalDate endDate,
 
+        /** Só vale quando a obra nasce nesta chamada: numa obra que já existe o dado é global. */
         LocalDate nextReleaseDate,
 
         String notes,

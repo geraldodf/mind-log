@@ -358,7 +358,7 @@ class RecommendationServiceTest {
     }
 
     private UserMediaDTO mediaDto(Long id) {
-        return new UserMediaDTO(id, 1L, "Ronin", null, null, null, null, null, null, null, null, null, null,
+        return new UserMediaDTO(id, 1L, null, "Ronin", null, null, null, null, null, null, null, null, null, null,
                 Visibility.PRIVATE, false, null, null, null, null);
     }
 }

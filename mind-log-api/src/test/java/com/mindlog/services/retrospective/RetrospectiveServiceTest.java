@@ -3,6 +3,7 @@ package com.mindlog.services.retrospective;
 import com.mindlog.data.dtos.retrospective.RetrospectiveDTO;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.UserMedia;
+import com.mindlog.support.Works;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.services.AuthService;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ class RetrospectiveServiceTest {
         movie.setIsSystem(true);
         UserMedia media = new UserMedia();
         media.setId(10L);
-        media.setTitle("Dune");
+        media.setWork(Works.of("Dune"));
         media.setMediaType(movie);
         media.setEndDate(LocalDate.of(2025, 5, 20));
 

@@ -4,10 +4,12 @@ import com.mindlog.data.dtos.usermedia.UserMediaDTO;
 import com.mindlog.data.dtos.usermedia.UserMediaSaveDTO;
 import com.mindlog.data.enums.Visibility;
 import com.mindlog.data.models.*;
+import com.mindlog.support.Works;
 import com.mindlog.repositories.*;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.exceptions.ForbiddenException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.work.WorkService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +30,8 @@ class UserMediaServiceTest {
     @Mock private UserMediaRepository repository;
     @Mock private MediaTypeRepository mediaTypeRepository;
     @Mock private StatusRepository statusRepository;
+    @Mock private WorkRepository workRepository;
+    @Mock private WorkService workService;
     @Mock private AuthService authService;
 
     @InjectMocks
@@ -57,7 +61,7 @@ class UserMediaServiceTest {
     @Test
     void create_shouldReturnDTO_whenValidInput() {
         UserMediaSaveDTO dto = new UserMediaSaveDTO(
-                "Inception", 1L, 1L, 5, List.of("😍"),
+                null, "Inception", 1L, 1L, 5, List.of("😍"),
                 com.mindlog.data.enums.Recommendation.RECOMMEND,
                 null, null, null, "Great movie", null, Visibility.PRIVATE,
                 false, null
@@ -65,7 +69,7 @@ class UserMediaServiceTest {
 
         UserMedia saved = new UserMedia();
         saved.setId(1L);
-        saved.setTitle("Inception");
+        saved.setWork(Works.of("Inception"));
         saved.setUser(user);
         saved.setMediaType(mediaType);
         saved.setStatus(status);
@@ -77,6 +81,7 @@ class UserMediaServiceTest {
         when(authService.authenticated()).thenReturn(user);
         when(mediaTypeRepository.findById(1L)).thenReturn(Optional.of(mediaType));
         when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
+        when(workService.findOrCreate(any(), anyString(), any(), any())).thenReturn(Works.of("Inception"));
         when(repository.save(any(UserMedia.class))).thenReturn(saved);
 
         UserMediaDTO result = service.create(dto);
@@ -93,7 +98,7 @@ class UserMediaServiceTest {
         UserMedia media = new UserMedia();
         media.setId(1L);
         media.setUser(other);
-        media.setTitle("Test");
+        media.setWork(Works.of("Test"));
         media.setMediaType(mediaType);
         media.setStatus(status);
         media.setVisibility(Visibility.PRIVATE);
@@ -176,7 +181,7 @@ class UserMediaServiceTest {
 
         UserMedia saved = new UserMedia();
         saved.setId(1L);
-        saved.setTitle("Inception");
+        saved.setWork(Works.of("Inception"));
         saved.setUser(user);
         saved.setMediaType(own);
         saved.setStatus(status);
@@ -186,14 +191,58 @@ class UserMediaServiceTest {
         when(authService.authenticated()).thenReturn(user);
         when(mediaTypeRepository.findById(5L)).thenReturn(Optional.of(own));
         when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
+        when(workService.findOrCreate(any(), anyString(), any(), any())).thenReturn(Works.of("Inception"));
         when(repository.save(any(UserMedia.class))).thenReturn(saved);
 
         assertThat(service.create(saveDTO(5L, 1L)).mediaType().name()).isEqualTo("Anime");
     }
 
+    @Test
+    void create_shouldRejectWorkFromAnotherMediaType() {
+        MediaType otherType = new MediaType();
+        otherType.setId(7L);
+        otherType.setName("Book");
+        otherType.setIsSystem(true);
+
+        Work work = Works.of("Dune");
+        work.setMediaType(otherType);
+
+        when(authService.authenticated()).thenReturn(user);
+        when(mediaTypeRepository.findById(1L)).thenReturn(Optional.of(mediaType));
+        when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
+        when(workRepository.findById(3L)).thenReturn(Optional.of(work));
+
+        UserMediaSaveDTO dto = new UserMediaSaveDTO(
+                3L, null, 1L, 1L, null, List.of(),
+                null, null, null, null, null, null, Visibility.PRIVATE,
+                false, null
+        );
+
+        assertThatThrownBy(() -> service.create(dto))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void create_shouldRejectWhenNeitherWorkNorTitleIsGiven() {
+        when(authService.authenticated()).thenReturn(user);
+        when(mediaTypeRepository.findById(1L)).thenReturn(Optional.of(mediaType));
+        when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
+
+        UserMediaSaveDTO dto = new UserMediaSaveDTO(
+                null, "   ", 1L, 1L, null, List.of(),
+                null, null, null, null, null, null, Visibility.PRIVATE,
+                false, null
+        );
+
+        assertThatThrownBy(() -> service.create(dto))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(repository, never()).save(any());
+    }
+
     private UserMediaSaveDTO saveDTO(Long mediaTypeId, Long statusId) {
         return new UserMediaSaveDTO(
-                "Inception", mediaTypeId, statusId, null, List.of(),
+                null, "Inception", mediaTypeId, statusId, null, List.of(),
                 null, null, null, null, null, null, Visibility.PRIVATE,
                 false, null
         );

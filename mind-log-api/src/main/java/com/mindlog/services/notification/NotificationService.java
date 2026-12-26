@@ -57,7 +57,7 @@ public class NotificationService {
     private NotificationDTO toDTO(Notification n) {
         // userMedia is optional — notifications may not be linked to a media entry
         Long userMediaId = n.getUserMedia() != null ? n.getUserMedia().getId() : null;
-        String userMediaTitle = n.getUserMedia() != null ? n.getUserMedia().getTitle() : null;
+        String userMediaTitle = n.getUserMedia() != null ? n.getUserMedia().getWork().getCanonicalTitle() : null;
 
         return new NotificationDTO(
                 n.getId(),

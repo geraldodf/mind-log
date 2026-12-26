@@ -45,7 +45,7 @@ public class NotificationScheduler {
 
     private void createNotificationsIfNotExist(List<UserMedia> entries, String messageTemplate, String type) {
         for (UserMedia media : entries) {
-            String message = String.format(messageTemplate, media.getTitle());
+            String message = String.format(messageTemplate, media.getWork().getCanonicalTitle());
 
             boolean alreadyExists = notificationRepository.existsByUserMediaIdAndMessage(media.getId(), message);
             if (!alreadyExists) {
@@ -57,7 +57,7 @@ public class NotificationScheduler {
                 notification.setIsRead(false);
                 notification.setCreatedAt(Instant.now());
                 notificationRepository.save(notification);
-                log.info("Notification created for user {} - media '{}'", media.getUser().getId(), media.getTitle());
+                log.info("Notification created for user {} - media '{}'", media.getUser().getId(), media.getWork().getCanonicalTitle());
             }
         }
     }

@@ -43,7 +43,7 @@ public class PublicProfileService {
     private PublicMediaDTO toPublicMediaDTO(UserMedia media) {
         return new PublicMediaDTO(
                 media.getId(),
-                media.getTitle(),
+                media.getWork().getCanonicalTitle(),
                 media.getMediaType().getName(),
                 media.getStatus().getName(),
                 media.getRating(),

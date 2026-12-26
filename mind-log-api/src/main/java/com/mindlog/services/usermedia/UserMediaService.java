@@ -6,18 +6,23 @@ import com.mindlog.data.dtos.usermedia.PlannedGroupDTO;
 import com.mindlog.data.dtos.usermedia.PlannedOrderDTO;
 import com.mindlog.data.dtos.usermedia.UserMediaDTO;
 import com.mindlog.data.dtos.usermedia.UserMediaSaveDTO;
+import com.mindlog.data.dtos.work.WorkSummaryDTO;
+import com.mindlog.data.dtos.work.WorkTitleDTO;
 import com.mindlog.data.enums.Recommendation;
 import com.mindlog.data.enums.Visibility;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.Status;
 import com.mindlog.data.models.User;
 import com.mindlog.data.models.UserMedia;
+import com.mindlog.data.models.Work;
 import com.mindlog.repositories.MediaTypeRepository;
 import com.mindlog.repositories.StatusRepository;
 import com.mindlog.repositories.UserMediaRepository;
+import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.exceptions.ForbiddenException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.work.WorkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -45,7 +50,10 @@ public class UserMediaService {
     private final UserMediaRepository repository;
     private final MediaTypeRepository mediaTypeRepository;
     private final StatusRepository statusRepository;
+    private final WorkRepository workRepository;
+    private final WorkService workService;
     private final AuthService authService;
+
     public Page<UserMediaDTO> getMyMedia(Long mediaTypeId, Long statusId, String recommendation, String title, Pageable pageable) {
         Long userId = authService.authenticatedId();
         Recommendation rec = parseRecommendation(recommendation);
@@ -80,7 +88,7 @@ public class UserMediaService {
 
         UserMedia media = new UserMedia();
         media.setUser(user);
-        media.setTitle(dto.title().trim());
+        media.setWork(resolveWork(dto, mediaType, user));
         media.setMediaType(mediaType);
         media.setStatus(status);
         media.setRating(dto.rating());
@@ -88,7 +96,6 @@ public class UserMediaService {
         media.setRecommendation(dto.recommendation());
         media.setStartDate(dto.startDate());
         media.setEndDate(dto.endDate());
-        media.setNextReleaseDate(dto.nextReleaseDate());
         media.setNotes(dto.notes());
         media.setReview(dto.review());
         media.setVisibility(dto.visibility() != null ? dto.visibility() : Visibility.PUBLIC);
@@ -113,7 +120,7 @@ public class UserMediaService {
         MediaType mediaType = findUsableMediaType(dto.mediaTypeId(), user.getId());
         Status status = findUsableStatus(dto.statusId(), user.getId());
 
-        media.setTitle(dto.title().trim());
+        media.setWork(resolveWork(dto, mediaType, user));
         media.setMediaType(mediaType);
         media.setStatus(status);
         media.setRating(dto.rating());
@@ -121,7 +128,6 @@ public class UserMediaService {
         media.setRecommendation(dto.recommendation());
         media.setStartDate(dto.startDate());
         media.setEndDate(dto.endDate());
-        media.setNextReleaseDate(dto.nextReleaseDate());
         media.setNotes(dto.notes());
         media.setReview(dto.review());
         media.setVisibility(dto.visibility() != null ? dto.visibility() : media.getVisibility());
@@ -226,10 +232,21 @@ public class UserMediaService {
                 m.getStatus().getUser() != null ? m.getStatus().getUser().getId() : null,
                 m.getStatus().getCreatedAt()
         );
+        Work work = m.getWork();
+        WorkSummaryDTO workDTO = new WorkSummaryDTO(
+                work.getId(),
+                work.getCanonicalTitle(),
+                work.getReleaseYear(),
+                work.getNextReleaseDate(),
+                work.getTitles().stream()
+                        .map(t -> new WorkTitleDTO(t.getLanguage(), t.getTitle()))
+                        .toList()
+        );
         return new UserMediaDTO(
                 m.getId(),
                 m.getUser().getId(),
-                m.getTitle(),
+                workDTO,
+                work.getCanonicalTitle(),
                 mediaTypeDTO,
                 statusDTO,
                 m.getRating(),
@@ -237,7 +254,7 @@ public class UserMediaService {
                 m.getRecommendation(),
                 m.getStartDate(),
                 m.getEndDate(),
-                m.getNextReleaseDate(),
+                work.getNextReleaseDate(),
                 m.getNotes(),
                 m.getReview(),
                 m.getVisibility(),
@@ -247,6 +264,24 @@ public class UserMediaService {
                 m.getCreatedAt(),
                 m.getUpdatedAt()
         );
+    }
+
+    /**
+     * A obra que a entrada aponta. Com {@code workId}, é a obra escolhida no catálogo, que precisa
+     * ser do mesmo tipo de mídia da entrada (uma obra existe dentro de um tipo). Sem ele, o título
+     * digitado reusa a obra com esse nome ou cria uma nova, que nasce pública como todas.
+     */
+    private Work resolveWork(UserMediaSaveDTO dto, MediaType mediaType, User user) {
+        if (dto.workId() != null) {
+            Work work = workRepository.findById(dto.workId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Work not found."));
+            if (!work.getMediaType().getId().equals(mediaType.getId()))
+                throw new IllegalArgumentException("The chosen work belongs to another media type.");
+            return workService.fillMissingNextRelease(work, dto.nextReleaseDate());
+        }
+        if (dto.title() == null || dto.title().isBlank())
+            throw new IllegalArgumentException("Title is required when no work is chosen.");
+        return workService.findOrCreate(mediaType, dto.title(), dto.nextReleaseDate(), user);
     }
 
     /**

@@ -24,7 +24,8 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
     /**
      * Unified filtered library query. All filter parameters are optional:
      * passing {@code null} skips that filter. Replaces the previous four
-     * near-identical queries (one per Recommendation value).
+     * near-identical queries (one per Recommendation value). The title filter looks at the work
+     * name in every language at once, not just the canonical one.
      */
     @Query("""
         SELECT m FROM UserMedia m
@@ -32,7 +33,11 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
           AND (:mediaTypeId    IS NULL OR m.mediaType.id  = :mediaTypeId)
           AND (:statusId       IS NULL OR m.status.id     = :statusId)
           AND (:recommendation IS NULL OR m.recommendation = :recommendation)
-          AND (:title IS NULL OR LOWER(m.title) LIKE LOWER(CONCAT('%', CAST(:title AS string), '%')))
+          AND (:title IS NULL
+            OR LOWER(m.work.canonicalTitle) LIKE LOWER(CONCAT('%', CAST(:title AS string), '%'))
+            OR EXISTS (SELECT 1 FROM WorkTitle wt
+                       WHERE wt.work = m.work
+                         AND LOWER(wt.title) LIKE LOWER(CONCAT('%', CAST(:title AS string), '%'))))
         ORDER BY m.updatedAt DESC
         """)
     Page<UserMedia> findAllByUserIdFiltered(
@@ -44,10 +49,16 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
             Pageable pageable
     );
 
-    @Query("SELECT m FROM UserMedia m WHERE m.user.id = :userId AND m.nextReleaseDate IS NOT NULL AND m.nextReleaseDate >= :today ORDER BY m.nextReleaseDate ASC")
+    @Query("""
+        SELECT m FROM UserMedia m
+        WHERE m.user.id = :userId
+          AND m.work.nextReleaseDate IS NOT NULL
+          AND m.work.nextReleaseDate >= :today
+        ORDER BY m.work.nextReleaseDate ASC
+        """)
     List<UserMedia> findUpcomingReleases(@Param("userId") Long userId, @Param("today") LocalDate today);
 
-    @Query("SELECT m FROM UserMedia m WHERE m.nextReleaseDate IS NOT NULL AND m.nextReleaseDate = :date")
+    @Query("SELECT m FROM UserMedia m WHERE m.work.nextReleaseDate = :date")
     List<UserMedia> findByNextReleaseDate(@Param("date") LocalDate date);
 
     @Query("SELECT COUNT(m) FROM UserMedia m WHERE FUNCTION('DATE', m.createdAt) = CURRENT_DATE")
@@ -103,7 +114,7 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
      * date is missing. Entries with neither date are in no year (see {@link #countCompletedWithoutDates}).
      */
     @Query("""
-        SELECT m FROM UserMedia m JOIN FETCH m.mediaType
+        SELECT m FROM UserMedia m JOIN FETCH m.mediaType JOIN FETCH m.work
         WHERE m.user.id = :userId
           AND m.status.isSystem = true
           AND m.status.name = 'Completed'
@@ -137,7 +148,7 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
 
     /** Título e tipo de tudo que o usuário tem, para a importação reconhecer duplicados. */
     @Query("""
-        SELECT new com.mindlog.data.dtos.imports.ExistingMediaDTO(m.title, m.mediaType.name)
+        SELECT new com.mindlog.data.dtos.imports.ExistingMediaDTO(m.work.canonicalTitle, m.mediaType.name)
         FROM UserMedia m
         WHERE m.user.id = :userId
         """)
@@ -146,7 +157,7 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
     /** Entradas bem avaliadas (nota mínima): a base do gosto para as recomendações. */
     @Query("""
         SELECT new com.mindlog.data.dtos.recommendation.LibraryEntryDTO(
-            m.title, m.mediaType.name, m.rating, m.recommendation)
+            m.work.canonicalTitle, m.mediaType.name, m.rating, m.recommendation)
         FROM UserMedia m
         WHERE m.user.id = :userId AND m.rating >= :minRating
         ORDER BY m.updatedAt DESC
@@ -160,7 +171,7 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
     /** Entradas mal avaliadas ou marcadas como não recomendadas: o que não repetir. */
     @Query("""
         SELECT new com.mindlog.data.dtos.recommendation.LibraryEntryDTO(
-            m.title, m.mediaType.name, m.rating, m.recommendation)
+            m.work.canonicalTitle, m.mediaType.name, m.rating, m.recommendation)
         FROM UserMedia m
         WHERE m.user.id = :userId
           AND (m.rating <= :maxRating OR m.recommendation = com.mindlog.data.enums.Recommendation.NOT_RECOMMEND)
@@ -169,10 +180,15 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
     List<LibraryEntryDTO> findAvoidEntries(@Param("userId") Long userId, @Param("maxRating") int maxRating,
                                            Pageable pageable);
 
-    @Query("SELECT m.title FROM UserMedia m WHERE m.user.id = :userId ORDER BY m.updatedAt DESC")
+    @Query("SELECT m.work.canonicalTitle FROM UserMedia m WHERE m.user.id = :userId ORDER BY m.updatedAt DESC")
     List<String> findRecentTitles(@Param("userId") Long userId, Pageable pageable);
 
-    boolean existsByUserIdAndTitleIgnoreCase(Long userId, String title);
+    /** Já tem este título na biblioteca? Casa pelo nome canônico da obra, em qualquer tipo de mídia. */
+    @Query("""
+        SELECT COUNT(m) > 0 FROM UserMedia m
+        WHERE m.user.id = :userId AND LOWER(m.work.canonicalTitle) = LOWER(:title)
+        """)
+    boolean existsByUserIdAndTitleIgnoreCase(@Param("userId") Long userId, @Param("title") String title);
 
     @Modifying
     @Query("DELETE FROM UserMedia m WHERE m.user.id = :userId")

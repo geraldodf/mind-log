@@ -9,10 +9,13 @@ import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.Status;
 import com.mindlog.data.models.User;
 import com.mindlog.data.models.UserMedia;
+import com.mindlog.data.models.Work;
 import com.mindlog.repositories.MediaTypeRepository;
 import com.mindlog.repositories.StatusRepository;
 import com.mindlog.repositories.UserMediaRepository;
+import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
+import com.mindlog.services.work.WorkService;
 import com.mindlog.services.exceptions.FieldValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,6 +50,7 @@ class ImportServiceTest {
     @Mock private UserMediaRepository userMediaRepository;
     @Mock private MediaTypeRepository mediaTypeRepository;
     @Mock private StatusRepository statusRepository;
+    @Mock private WorkRepository workRepository;
     @Mock private AuthService authService;
 
     private ImportService service;
@@ -58,7 +62,9 @@ class ImportServiceTest {
     void setUp() {
         service = new ImportService(
                 List.of(new LetterboxdParser(), new GoodreadsParser(), new MyAnimeListParser()),
-                userMediaRepository, mediaTypeRepository, statusRepository, authService);
+                userMediaRepository, mediaTypeRepository, statusRepository,
+                new WorkService(workRepository), authService);
+        lenient().when(workRepository.save(any(Work.class))).thenAnswer(i -> i.getArgument(0));
 
         user = new User();
         user.setId(1L);
@@ -109,7 +115,7 @@ class ImportServiceTest {
         assertThat(result.duplicates()).isEqualTo(2);
 
         UserMedia saved = savedEntries().get(0);
-        assertThat(saved.getTitle()).isEqualTo("Dune");
+        assertThat(saved.getWork().getCanonicalTitle()).isEqualTo("Dune");
         assertThat(saved.getMediaType()).isSameAs(book);
         assertThat(saved.getStatus().getName()).isEqualTo("Completed");
         assertThat(saved.getRating()).isEqualTo(5);

@@ -4,6 +4,7 @@ import com.mindlog.data.dtos.retrospective.RetrospectiveDTO;
 import com.mindlog.data.enums.Recommendation;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.UserMedia;
+import com.mindlog.support.Works;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -181,7 +182,7 @@ class RetrospectiveCalculatorTest {
     private static UserMedia media(Long id, String title, MediaType type, Integer rating, String end, String start) {
         UserMedia media = new UserMedia();
         media.setId(id);
-        media.setTitle(title);
+        media.setWork(Works.of(title));
         media.setMediaType(type);
         media.setRating(rating);
         media.setEndDate(end == null ? null : LocalDate.parse(end));

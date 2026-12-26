@@ -182,7 +182,7 @@ public class RecommendationService {
 
         // Só título e tipo; privada, para a sugestão não aparecer no perfil público sem o usuário decidir.
         UserMediaDTO created = userMediaService.create(new UserMediaSaveDTO(
-                rec.getTitle(), rec.getMediaType().getId(), planned.getId(),
+                null, rec.getTitle(), rec.getMediaType().getId(), planned.getId(),
                 null, null, null, null, null, null, null, null, Visibility.PRIVATE, false, null));
         rec.setUserMedia(userMediaRepository.getReferenceById(created.id()));
         log.info("Recommendation {} added as media {} by user {}", id, created.id(), user.getUsername());

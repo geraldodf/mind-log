@@ -29,8 +29,10 @@ public class UserMedia {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(nullable = false)
-    private String title;
+    /** A obra do catálogo. O nome da entrada é o nome dela: a entrada não tem título próprio. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "work_id", nullable = false)
+    private Work work;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "media_type_id", nullable = false)
@@ -52,8 +54,6 @@ public class UserMedia {
     private LocalDate startDate;
 
     private LocalDate endDate;
-
-    private LocalDate nextReleaseDate;
 
     @Column(columnDefinition = "TEXT")
     private String notes;
