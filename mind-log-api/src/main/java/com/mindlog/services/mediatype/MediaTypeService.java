@@ -51,6 +51,15 @@ public class MediaTypeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Media type not found."));
     }
 
+    /**
+     * Qualquer tipo de mídia, inclusive o personalizado de outro usuário. Só para quem já tem
+     * permissão para isso: o admin, consertando o tipo de uma obra do catálogo.
+     */
+    public MediaType findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Media type not found."));
+    }
+
     @Transactional
     public MediaTypeDTO create(MediaTypeCreateDTO dto) {
         User user = authService.authenticated();

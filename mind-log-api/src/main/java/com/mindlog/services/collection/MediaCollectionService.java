@@ -76,6 +76,26 @@ public class MediaCollectionService {
         return toDTO(collection);
     }
 
+    /**
+     * Grava os dados da coleção, incluindo a ordem das obras. Quem chama já checou quem pode
+     * (o admin, pelo {@code AdminCatalogService}).
+     */
+    @Transactional
+    public MediaCollection update(MediaCollection collection, CollectionSaveDTO dto) {
+        String name = dto.canonicalName().trim();
+
+        repository.findByCanonicalName(name)
+                .filter(other -> !other.getId().equals(collection.getId()))
+                .ifPresent(other -> {
+                    throw new IllegalArgumentException("Another collection already has this name.");
+                });
+
+        collection.setCanonicalName(name);
+        replaceTitles(collection, dto.titles());
+        replaceWorks(collection, dto.workIds());
+        return repository.save(collection);
+    }
+
     /** As coleções a que a obra pertence, cada uma com as obras na ordem dela. */
     public List<CollectionDTO> forWork(Work work) {
         return work.getCollections().stream()

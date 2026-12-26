@@ -1,0 +1,78 @@
+<app-modal [open]="true" size="xl" [title]="'admin.catalog.editWork' | translate" [hasFooter]="true"
+           [closeOnBackdrop]="false" (closed)="modalRef.close(saved)">
+
+  @if (loading) {
+    <p class="text-sm text-ink-muted" role="status">{{ 'common.loading' | translate }}</p>
+  }
+
+  @if (!loading) {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <app-form-input formControlName="canonicalTitle" [label]="'admin.catalog.canonicalTitle' | translate"
+                        [required]="true" [hint]="'admin.catalog.canonicalTitleHint' | translate"
+                        [invalid]="form.controls.canonicalTitle.invalid && form.controls.canonicalTitle.touched"
+                        [errorMessage]="'media.titleRequired' | translate"></app-form-input>
+
+        <app-select formControlName="mediaTypeId" [options]="mediaTypeOptions"
+                    [label]="'media.type' | translate" [required]="true"></app-select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <app-form-input formControlName="releaseYear" type="number" inputmode="numeric"
+                        [label]="'admin.catalog.releaseYear' | translate"></app-form-input>
+
+        <app-form-input formControlName="originalLanguage"
+                        [label]="'admin.catalog.originalLanguage' | translate"
+                        [hint]="'admin.catalog.originalLanguageHint' | translate"></app-form-input>
+
+        <app-date-picker-input formControlName="nextReleaseDate"
+                               [label]="'media.nextRelease' | translate"></app-date-picker-input>
+      </div>
+
+      <app-field-group [label]="'admin.catalog.titles' | translate"
+                       [hint]="'admin.catalog.titlesHint' | translate">
+        <div class="flex flex-col gap-4" formGroupName="titles">
+          @for (language of languages; track language) {
+            <app-form-input [formControlName]="language" [label]="languageLabel(language)"></app-form-input>
+          }
+        </div>
+      </app-field-group>
+
+      <app-field-group [label]="'work.history' | translate" [hint]="'admin.catalog.partsHint' | translate">
+        <div class="flex flex-col gap-3">
+          @for (part of parts.controls; track $index) {
+            <div class="grid grid-cols-1 sm:grid-cols-[140px_90px_minmax(0,1fr)_150px_150px_auto] gap-3 items-end"
+                 [formGroup]="$any(part)">
+              <app-select formControlName="kind" [options]="partKindOptions"
+                          [label]="'admin.catalog.partKind' | translate"></app-select>
+              <app-form-input formControlName="position" type="number" inputmode="numeric"
+                              [label]="'admin.catalog.partPosition' | translate"></app-form-input>
+              <app-form-input formControlName="name" [label]="'admin.catalog.partName' | translate"></app-form-input>
+              <app-date-picker-input formControlName="startDate"
+                                     [label]="'media.startDate' | translate"></app-date-picker-input>
+              <app-date-picker-input formControlName="endDate"
+                                     [label]="'media.endDate' | translate"></app-date-picker-input>
+              <app-icon-btn icon="trash" variant="danger"
+                            [ariaLabel]="'admin.catalog.removePart' | translate"
+                            (click)="removePart($index)"></app-icon-btn>
+            </div>
+          }
+
+          <div>
+            <app-btn variant="secondary" size="sm" icon="circle-plus" type="button" (click)="addPart()">
+              {{ 'admin.catalog.addPart' | translate }}
+            </app-btn>
+          </div>
+        </div>
+      </app-field-group>
+    </form>
+  }
+
+  <ng-container modalFooter>
+    <app-btn variant="secondary" [disabled]="saving" (click)="cancel()">{{ 'common.cancel' | translate }}</app-btn>
+    <app-btn variant="primary" icon="floppy-disk" [loading]="saving" [disabled]="loading" (click)="submit()">
+      {{ 'common.save' | translate }}
+    </app-btn>
+  </ng-container>
+</app-modal>

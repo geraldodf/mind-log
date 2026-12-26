@@ -22,9 +22,10 @@ import {
 import { ToastrService } from 'ngx-toastr';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import {CountLabelPipe} from '../../pipes/count-label.pipe';
+import { AdminCatalogComponent } from './catalog/admin-catalog.component';
 import { I18nService } from '../../services/i18n.service';
 
-type AdminTab = 'overview' | 'suggestions';
+type AdminTab = 'overview' | 'suggestions' | 'catalog';
 
 @Component({
   selector: 'app-admin-panel',
@@ -32,6 +33,7 @@ type AdminTab = 'overview' | 'suggestions';
     CommonModule, FormsModule, AvatarPlaceholderComponent, TranslatePipe,
     CardComponent, BadgeComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
     TableComponent, PaginationComponent, SegmentedControlComponent, SelectComponent, StatCardComponent,
+    AdminCatalogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-panel.component.html',
@@ -48,6 +50,7 @@ export class AdminPanelComponent implements OnInit {
     return [
       { value: 'overview', label: this.i18n.t('admin.tabs.overview') },
       { value: 'suggestions', label: this.i18n.t('admin.tabs.suggestions') },
+      { value: 'catalog', label: this.i18n.t('admin.tabs.catalog') },
     ];
   }
 

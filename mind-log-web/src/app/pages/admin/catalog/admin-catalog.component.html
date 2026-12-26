@@ -1,0 +1,125 @@
+<div class="flex flex-col gap-4">
+
+  <app-segmented-control variant="underline" [options]="sectionOptions" [value]="section"
+                         (selected)="selectSection($event)"></app-segmented-control>
+
+  <app-form-input [ngModel]="term" (ngModelChange)="onTermChange($event)" icon="magnifying-glass"
+                  [ariaLabel]="'ui.search' | translate" [clearable]="true"
+                  [placeholder]="'admin.catalog.searchPlaceholder' | translate"></app-form-input>
+
+  @if (loading) {
+    <app-card padding="sm">
+      <div role="status" [attr.aria-label]="'common.loading' | translate" class="flex flex-col gap-3">
+        @for (i of [1,2,3,4,5]; track i) {
+          <app-skeleton variant="title"></app-skeleton>
+        }
+      </div>
+    </app-card>
+  }
+
+  @if (!loading && loadError) {
+    <app-load-error [mascot]="false" (retry)="load()"></app-load-error>
+  }
+
+  <!-- ── Obras ────────────────────────────────────────────────────────── -->
+  @if (!loading && !loadError && section === 'works') {
+    @if (works.length === 0) {
+      <app-card padding="lg">
+        <app-empty-state [mascot]="false" icon="list" [compact]="true"
+                         [title]="'admin.catalog.noWorks' | translate"></app-empty-state>
+      </app-card>
+    }
+
+    @if (works.length > 0) {
+      <app-table [ariaLabel]="'admin.catalog.works' | translate">
+        <thead>
+        <tr>
+          <th>{{ 'admin.catalog.canonicalTitle' | translate }}</th>
+          <th>{{ 'media.type' | translate }}</th>
+          <th>{{ 'admin.catalog.releaseYear' | translate }}</th>
+          <th>{{ 'admin.catalog.entries' | translate }}</th>
+          <th>{{ 'work.history' | translate }}</th>
+          <th>{{ 'admin.catalog.collections' | translate }}</th>
+          <th class="text-right">{{ 'admin.catalog.actions' | translate }}</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (work of works; track work.id) {
+            <tr>
+              <td class="font-semibold text-ink">{{ work.canonicalTitle }}</td>
+              <td>{{ work.mediaTypeName | systemName }}</td>
+              <td class="tabular-nums">{{ work.releaseYear || '—' }}</td>
+              <td class="tabular-nums">
+                <app-badge [tone]="work.entryCount > 0 ? 'primary' : 'neutral'">{{ work.entryCount }}</app-badge>
+              </td>
+              <td class="tabular-nums">{{ work.partCount }}</td>
+              <td class="tabular-nums">{{ work.collectionCount }}</td>
+              <td>
+                <div class="flex items-center justify-end gap-1">
+                  <app-icon-btn icon="pen" size="xs" [ariaLabel]="'common.edit' | translate"
+                                (click)="editWork(work)"></app-icon-btn>
+                  <app-icon-btn icon="code-merge" size="xs" [ariaLabel]="'admin.catalog.mergeWork' | translate"
+                                (click)="mergeWork(work)"></app-icon-btn>
+                  <app-icon-btn icon="trash" size="xs" variant="danger"
+                                [ariaLabel]="'common.delete' | translate"
+                                (click)="deleteWork(work)"></app-icon-btn>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </app-table>
+    }
+  }
+
+  <!-- ── Coleções ─────────────────────────────────────────────────────── -->
+  @if (!loading && !loadError && section === 'collections') {
+    @if (collections.length === 0) {
+      <app-card padding="lg">
+        <app-empty-state [mascot]="false" icon="layer-group" [compact]="true"
+                         [title]="'admin.catalog.noCollections' | translate"></app-empty-state>
+      </app-card>
+    }
+
+    @if (collections.length > 0) {
+      <app-table [ariaLabel]="'admin.catalog.collections' | translate">
+        <thead>
+        <tr>
+          <th>{{ 'admin.catalog.canonicalName' | translate }}</th>
+          <th>{{ 'admin.catalog.worksInOrder' | translate }}</th>
+          <th class="text-right">{{ 'admin.catalog.actions' | translate }}</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (collection of collections; track collection.id) {
+            <tr>
+              <td class="font-semibold text-ink">{{ collection.canonicalName }}</td>
+              <td class="text-ink-muted">
+                {{ collection.works.length }}
+                @if (collection.works.length > 0) {
+                  <span class="text-xs text-ink-subtle">
+                    &nbsp;· {{ collection.works[0] | workTitle }}
+                  </span>
+                }
+              </td>
+              <td>
+                <div class="flex items-center justify-end gap-1">
+                  <app-icon-btn icon="pen" size="xs" [ariaLabel]="'common.edit' | translate"
+                                (click)="editCollection(collection)"></app-icon-btn>
+                  <app-icon-btn icon="trash" size="xs" variant="danger"
+                                [ariaLabel]="'common.delete' | translate"
+                                (click)="deleteCollection(collection)"></app-icon-btn>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </app-table>
+    }
+  }
+
+  @if (!loading && !loadError && totalPages > 1) {
+    <app-pagination [pageNumber]="page + 1" [totalPages]="totalPages"
+                    (pageChanged)="goToPage($event - 1)"></app-pagination>
+  }
+</div>

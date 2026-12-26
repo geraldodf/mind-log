@@ -93,6 +93,34 @@ public class WorkService {
     }
 
     /**
+     * Grava os dados da obra. Quem chama já checou quem pode (o admin, pelo
+     * {@code AdminCatalogService}): aqui vale a regra do catálogo, não a de quem está na sessão.
+     * O tipo de mídia também muda, porque ele é o que mais nasce errado na importação, e o nome
+     * novo não pode ser o de outra obra do mesmo tipo.
+     */
+    @Transactional
+    public Work update(Work work, WorkSaveDTO dto) {
+        MediaType mediaType = dto.mediaTypeId().equals(work.getMediaType().getId())
+                ? work.getMediaType()
+                : mediaTypeService.findById(dto.mediaTypeId());
+        String name = dto.canonicalTitle().trim();
+
+        repository.findByMediaTypeAndCanonicalTitle(mediaType.getId(), name)
+                .filter(other -> !other.getId().equals(work.getId()))
+                .ifPresent(other -> {
+                    throw new IllegalArgumentException("Another work in this media type already has this name.");
+                });
+
+        work.setMediaType(mediaType);
+        work.setCanonicalTitle(name);
+        work.setOriginalLanguage(blankToNull(dto.originalLanguage()));
+        work.setReleaseYear(dto.releaseYear());
+        work.setNextReleaseDate(dto.nextReleaseDate());
+        replaceTitles(work, dto.titles());
+        return repository.save(work);
+    }
+
+    /**
      * A obra com este nome dentro deste tipo de mídia, criando-a se ainda não existir. É o caminho
      * de quem digita um título que o catálogo não tem, e o da importação.
      *

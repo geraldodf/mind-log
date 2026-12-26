@@ -7,6 +7,7 @@ import com.mindlog.data.enums.Recommendation;
 import com.mindlog.data.enums.Visibility;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.UserMedia;
+import com.mindlog.data.models.Work;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -193,6 +194,13 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
     @Modifying
     @Query("DELETE FROM UserMedia m WHERE m.user.id = :userId")
     void deleteAllByUserId(@Param("userId") Long userId);
+
+    /** Fusão de duplicatas: as entradas da obra que some passam a apontar para a que fica. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE UserMedia m SET m.work = :target WHERE m.work = :source")
+    int repointWork(@Param("source") Work source, @Param("target") Work target);
+
+    long countByWorkId(Long workId);
 
     @Query("""
         SELECT new com.mindlog.data.dtos.admin.UserActivityDTO(

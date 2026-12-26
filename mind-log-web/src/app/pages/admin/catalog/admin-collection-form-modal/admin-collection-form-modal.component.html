@@ -1,0 +1,59 @@
+<app-modal [open]="true" size="lg" [title]="'admin.catalog.editCollection' | translate" [hasFooter]="true"
+           [closeOnBackdrop]="false" (closed)="modalRef.close(false)">
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-6">
+
+    <app-form-input formControlName="canonicalName" [label]="'admin.catalog.canonicalName' | translate"
+                    [required]="true"
+                    [invalid]="form.controls.canonicalName.invalid && form.controls.canonicalName.touched"
+                    [errorMessage]="'media.titleRequired' | translate"></app-form-input>
+
+    <app-field-group [label]="'admin.catalog.titles' | translate"
+                     [hint]="'admin.catalog.titlesHint' | translate">
+      <div class="flex flex-col gap-4" formGroupName="titles">
+        @for (language of languages; track language) {
+          <app-form-input [formControlName]="language" [label]="languageLabel(language)"></app-form-input>
+        }
+      </div>
+    </app-field-group>
+
+    <app-field-group [label]="'admin.catalog.worksInOrder' | translate"
+                     [hint]="'admin.catalog.worksInOrderHint' | translate">
+      <div class="flex flex-col gap-3">
+        <app-autocomplete [ariaLabel]="'admin.catalog.addWork' | translate"
+                          [placeholder]="'admin.catalog.addWorkPlaceholder' | translate"
+                          [options]="options" [loading]="searching"
+                          (termChange)="search($event)"
+                          (optionSelected)="add($event)"></app-autocomplete>
+
+        <ol class="flex flex-col gap-2">
+          @for (item of works; track item.workId) {
+            <li class="flex items-center gap-2 bg-surface-sunken rounded-control p-2">
+              <span class="text-xs text-ink-subtle tabular-nums w-6">{{ $index + 1 }}.</span>
+              <span class="flex-1 min-w-0 text-sm text-ink truncate">
+                {{ nameOf(item) }}
+                <span class="text-xs text-ink-subtle">&nbsp;· {{ item.mediaTypeName }}</span>
+              </span>
+              <app-icon-btn icon="arrow-up" size="xs" [ariaLabel]="'admin.catalog.moveUp' | translate"
+                            (click)="move($index, -1)"></app-icon-btn>
+              <app-icon-btn icon="arrow-down" size="xs" [ariaLabel]="'admin.catalog.moveDown' | translate"
+                            (click)="move($index, 1)"></app-icon-btn>
+              <app-icon-btn icon="xmark" size="xs" variant="danger"
+                            [ariaLabel]="'admin.catalog.removeWork' | translate"
+                            (click)="remove($index)"></app-icon-btn>
+            </li>
+          }
+        </ol>
+      </div>
+    </app-field-group>
+  </form>
+
+  <ng-container modalFooter>
+    <app-btn variant="secondary" [disabled]="saving" (click)="modalRef.close(false)">
+      {{ 'common.cancel' | translate }}
+    </app-btn>
+    <app-btn variant="primary" icon="floppy-disk" [loading]="saving" (click)="submit()">
+      {{ 'common.save' | translate }}
+    </app-btn>
+  </ng-container>
+</app-modal>
