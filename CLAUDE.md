@@ -608,7 +608,7 @@ The core entity — represents a media item tracked by a user.
 |---|---|---|
 | id | BIGINT | PK |
 | user_id | BIGINT | FK → User |
-| title | VARCHAR | |
+| work_id | BIGINT | FK → Work, **not null** — a entrada não tem título próprio |
 | media_type_id | BIGINT | FK → MediaType |
 | status_id | BIGINT | FK → Status |
 | rating | INT | 1–5 stars, nullable |
@@ -624,6 +624,9 @@ The core entity — represents a media item tracked by a user.
 | updated_at | TIMESTAMP | |
 
 Field rules:
+- **work_id**: o nome da entrada é o nome da obra. `title` e `next_release_date` saíram da
+  tabela em `V7`; o `UserMediaDTO` ainda expõe `title` e `nextReleaseDate` como **projeção**
+  da obra, para a tela não ter de resolver o nome em todo lugar.
 - **rating**: integer 1 to 5 only
 - **feeling**: free string (emoji), optional — examples: 😍 🔥 🙂 😐 💀
 - **recommendation**: must be exactly one of `RECOMMEND`, `NEUTRAL`, `NOT_RECOMMEND`
@@ -635,6 +638,68 @@ Field rules:
   fila (desempate por `created_at`). Não entra no `UserMediaSaveDTO`: a ordem muda
   só pelo endpoint de reordenação.
 - No granular progress tracking (no episode numbers, page counts, etc.) — progress = status
+
+---
+
+### Work / WorkTitle — o catálogo global de obras
+
+O nome de uma mídia é **global e sempre público**. A entrada da biblioteca aponta para uma obra
+do catálogo; o que é privado é a entrada, nunca o nome.
+
+- `works`: `media_type_id`, `canonical_title` (o nome original), `original_language`,
+  `release_year`, `next_release_date`, `created_by`. Único por **(tipo de mídia, `lower(canonical_title)`)**,
+  sem o ano: um remake precisa de nome canônico próprio até o admin renomear ou fundir, e é isso
+  que mantém o find-or-create inequívoco.
+- `work_titles`: um nome por idioma por obra (`PT_BR`, `EN`, `JA`), todos pesquisáveis.
+
+Regras:
+- **Qualquer usuário cria** (digitando um nome que o catálogo não tem, ou importando); **só o admin
+  edita e funde duplicatas** (`/v1/admin/catalog`).
+- A tela mostra o nome do idioma do usuário e **cai no canônico** quando falta: pipe `workTitle`.
+- Busca por nome cobre o canônico e as traduções de uma vez, **só por caixa, sem dobra de acento**
+  (`unaccent` é extensão do Postgres e uma coluna normalizada em Java divergiria do SQL da migração).
+- **Usuário não sobrescreve dado global.** `next_release_date` vindo de uma entrada só preenche
+  lacuna (`WorkService.fillMissingNextRelease`).
+- Leitura do catálogo **exige sessão**, como o resto do app; só não é privada.
+- **Fundir não apaga entrada de ninguém.** Quem tinha as duas obras fica com duas entradas da mesma
+  obra, e a resposta diz quantas pessoas são. As temporadas só passam se a obra que fica não tiver
+  nenhuma. Apagar obra só se nenhuma biblioteca aponta para ela.
+- A obra **não sai com a conta** de quem a criou (`created_by` vira `NULL`): é nome de obra
+  publicada que outras pessoas usam. A Política de Privacidade diz isso.
+
+---
+
+### MediaCollection / WorkPart — coleção e histórico
+
+- `collections` + `collection_titles` + `collection_works` (com `position`): saga, trilogia ou
+  franquia. **Não pertence a um tipo de mídia** (franquia tem filme, livro e jogo) e a ligação é
+  N:N, porque a mesma obra cabe em mais de uma coleção. Mesma regra da obra: qualquer um cria,
+  só o admin edita.
+- `work_parts`: temporada (`SEASON`), volume (`VOLUME`) ou parte (`PART`) **dentro de uma obra**,
+  com número, nome opcional e as datas. "Breaking Bad" é uma obra só, com as temporadas aqui.
+  **É dado da obra, nunca progresso do usuário** — o progresso continua sendo só o status.
+- O **nome da parte não tem tradução**: a tela monta "Temporada 1" pelo i18n a partir do tipo e do
+  número e só mostra o nome próprio quando a parte tem um.
+- `GET /v1/works/{id}` devolve a obra **com** partes e coleções (`WorkDetailDTO`); a busca devolve
+  só a obra, para um resultado não arrastar a franquia inteira.
+
+---
+
+### WorkEnrichment — preencher a obra com IA
+
+Uma linha por chamada ao modelo: registro de custo (modelo e tokens), contador do limite por
+usuário e janela de cache.
+
+- **Só preenche lacuna.** Nada que já tem valor é trocado: o dado é global e o que uma pessoa
+  corrigiu vale mais que o palpite do modelo. Única exceção: `next_release_date` já vencida.
+- **Cache de 7 dias** por obra: volta como está, sem ir ao modelo e sem gastar limite.
+- **Limite por pessoa em 24 h**: 10 obras para quem usa o app, 100 para o admin, que cuida do
+  catálogo inteiro. Lote do admin: no máximo 20 obras por chamada, e para quando o limite acaba.
+- O gatilho do usuário exige a obra **na biblioteca dele**; o do admin, não.
+- **Coleção não nasce da resposta do modelo**: o nome devolvido só liga a obra a uma coleção que já
+  existe. Criar linha pública a partir do modelo é o que a regra de IA abaixo não permite.
+- A chamada ao modelo acontece **fora de transação** (`TransactionTemplate`): segurar a conexão do
+  banco por vinte segundos de rede esgota o pool.
 
 ---
 
@@ -689,6 +754,10 @@ Regras:
 - Grava só usuário, documento e data. **Sem IP nem navegador.** O aceite sai junto com a conta (`ON DELETE CASCADE`).
 - Mudou o que outro usuário vê de uma entrada pública (`PublicMediaDTO`)? A seção 3 da Política lista os campos: é
   versão nova do texto.
+- Versão em vigor: **2026-12-25** (`V10`), que descreveu o catálogo público de obras (nome criado por alguém é
+  visível para todos mesmo com a entrada privada, a entrada pública mostra também os nomes nos outros idiomas,
+  a obra não sai com a conta) e o enriquecimento por IA (o que sai é só nome e tipo da obra, e o dado preenchido
+  é de todo mundo).
 
 ---
 
@@ -700,10 +769,20 @@ Regras:
 
 ### Media Management
 - Create, edit, delete a media entry
+- Escolher a obra no catálogo enquanto digita o título, ou criar a obra ali mesmo quando não existe
 - Change status, rating, feeling, recommendation
 - Add notes and write a review
 - Set start and end dates
 - Toggle visibility (public/private)
+- Pedir à IA que preencha os dados que faltam na obra (quando há chave configurada)
+- Ver no detalhe o histórico da obra: temporadas com datas e as outras obras da coleção, na ordem
+
+### Catálogo (admin)
+- Listar e buscar obras com as contagens que denunciam duplicata (bibliotecas, partes, coleções)
+- Corrigir dados da obra, traduzir os nomes e manter as temporadas
+- Fundir duplicatas e apagar obra que ninguém usa
+- Manter coleções e a ordem das obras dentro delas
+- Preencher com IA as obras de uma página de uma vez
 
 ### Media Type Management
 - View system media types
@@ -773,3 +852,6 @@ Regras:
 - Do not show a failed load as an empty list — use `app-load-error`
 - Do not edit `mascot-art.generated.ts` or the mascot exports by hand — change `brand/mascot/mascot.js` and run the build
 - Do not hardcode media categories
+- Do not give a library entry a title of its own: the name is the work's, in the catalogue
+- Do not let a user overwrite global catalogue data; a user only fills a gap
+- Do not create a collection, or link works, out of a model answer

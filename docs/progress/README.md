@@ -1,4 +1,5 @@
-# Progress Log — MindLog
+
+| 2026-12-25 | Catálogo global de obras, coleções, histórico de temporadas e enriquecimento por IA | [2026-12-25-catalogo-global-de-obras.md](2026-12-25-catalogo-global-de-obras.md) |# Progress Log — MindLog
 
 Índice dos registros de tarefa. Um arquivo por tarefa, nomeado `YYYY-MM-DD-short-slug.md`.
 Se uma tarefa continua trabalho já registrado, a entrada existente é estendida — não se abre um segundo arquivo.
@@ -12,3 +13,4 @@ Se uma tarefa continua trabalho já registrado, a entrada existente é estendida
 | 2026-12-01 | `app-select` não selecionava opção com o mouse: `trackBy` no `*ngFor` das opções | [2026-12-01-select-opcoes-nao-selecionam.md](2026-12-01-select-opcoes-nao-selecionam.md) |
 | 2026-12-22 | Termos, Política de Privacidade, aceite versionado e campos do perfil público | [2026-12-22-termos-politica-e-perfil-publico.md](2026-12-22-termos-politica-e-perfil-publico.md) |
 | 2026-12-23 | Aviso de aplicativo de uso fechado, sem recuperação de senha | [2026-12-23-aviso-uso-fechado.md](2026-12-23-aviso-uso-fechado.md) |
+| 2026-12-25 | Catálogo global de obras, coleções, histórico de temporadas e enriquecimento por IA | [2026-12-25-catalogo-global-de-obras.md](2026-12-25-catalogo-global-de-obras.md) |
