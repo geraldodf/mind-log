@@ -14,6 +14,7 @@ export * from './theme-toggle/theme-toggle.component';
 export * from './form-input/form-input.component';
 export * from './form-textarea/form-textarea.component';
 export * from './select/select.component';
+export * from './autocomplete/autocomplete.component';
 export * from './rating-stars/rating-stars.component';
 export * from './modal/modal.component';
 export * from './modal/modal.service';

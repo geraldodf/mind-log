@@ -73,7 +73,7 @@
           <a [routerLink]="['/media', item.id]" class="no-underline block h-full">
             <app-card class="h-full" [interactive]="true" padding="sm">
               <app-badge tone="primary" class="mb-3 inline-flex">{{ item.mediaType.name | systemName }}</app-badge>
-              <p class="text-sm font-semibold text-ink line-clamp-2 mb-3">{{ item.title }}</p>
+              <p class="text-sm font-semibold text-ink line-clamp-2 mb-3">{{ item.work | workTitle: item.title }}</p>
               <div class="flex items-center gap-2 text-xs text-link font-medium">
                 <app-icon name="calendar-days"></app-icon>
                 {{ item.nextReleaseDate | date:'MMM d, y' }}
@@ -147,7 +147,7 @@
                   <app-badge tone="primary">{{ item.mediaType.name | systemName }}</app-badge>
                   @if (item.feelings?.length) { <span class="text-lg">{{ item.feelings.join('') }}</span> }
                 </div>
-                <p class="text-sm font-semibold text-ink line-clamp-2 flex-1">{{ item.title }}</p>
+                <p class="text-sm font-semibold text-ink line-clamp-2 flex-1">{{ item.work | workTitle: item.title }}</p>
                 <div class="flex items-center gap-2">
                   <app-status-chip [name]="item.status.name"></app-status-chip>
                   @if (item.rating) { <app-rating-stars [value]="item.rating" [readonly]="true"></app-rating-stars> }

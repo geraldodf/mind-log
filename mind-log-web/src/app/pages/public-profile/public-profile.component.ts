@@ -3,6 +3,7 @@ import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/cor
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../pipes/system-name.pipe';
+import { WorkTitlePipe } from '../../pipes/work-title.pipe';
 import { ToastrService } from 'ngx-toastr';
 import { PublicProfileService } from '../../services/public-profile.service';
 import { FollowService } from '../../services/follow.service';
@@ -52,7 +53,7 @@ import { I18nService } from '../../services/i18n.service';
     PaginationComponent,
     CountUpDirective
 ],
-  providers: [SystemNamePipe],
+  providers: [SystemNamePipe, WorkTitlePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './public-profile.component.html',
 })
@@ -66,6 +67,7 @@ export class PublicProfileComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly toastr = inject(ToastrService);
   private readonly systemName = inject(SystemNamePipe);
+  private readonly workTitle = inject(WorkTitlePipe);
 
   profile?: PublicProfile;
   media: PublicMedia[] = [];
@@ -141,6 +143,11 @@ export class PublicProfileComponent implements OnInit {
   applyFilters(): void { this.currentPage = 0; this.loadMedia(); }
   clearFilters(): void { this.filterMediaTypeId = undefined; this.filterStatusId = undefined; this.currentPage = 0; this.loadMedia(); }
   goToPage(p: number): void { if (p >= 0 && p < this.totalPages) { this.currentPage = p; this.loadMedia(); } }
+
+  /** O nome da obra no idioma do usuário. A entrada pública traz só os nomes, não a obra inteira. */
+  titleOf(item: PublicMedia): string {
+    return this.workTitle.transform({ canonicalTitle: item.title, titles: item.titles ?? [] });
+  }
 
   get mediaTypeFilterOptions(): SelectOption[] {
     return [

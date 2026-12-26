@@ -1,6 +1,7 @@
 package com.mindlog.services.profile;
 
 import com.mindlog.data.enums.Recommendation;
+import com.mindlog.data.enums.TitleLanguage;
 import com.mindlog.data.enums.Visibility;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.Status;
@@ -10,10 +11,12 @@ import com.mindlog.support.Works;
 import com.mindlog.repositories.FollowRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.UserRepository;
+import com.mindlog.services.work.WorkService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -34,6 +37,7 @@ class PublicProfileServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private UserMediaRepository userMediaRepository;
     @Mock private FollowRepository followRepository;
+    @Spy private WorkService workService = new WorkService(null, null, null);
 
     @InjectMocks
     private PublicProfileService service;
@@ -43,13 +47,14 @@ class PublicProfileServiceTest {
         JsonNode item = publicItemAsJson();
 
         assertThat(item.propertyNames()).containsExactlyInAnyOrder(
-                "id", "title", "mediaTypeName", "statusName", "rating", "feelings", "recommendation");
+                "id", "title", "titles", "mediaTypeName", "statusName", "rating", "feelings", "recommendation");
         assertThat(item.get("title").asString()).isEqualTo("Dune");
         assertThat(item.get("mediaTypeName").asString()).isEqualTo("Movie");
         assertThat(item.get("statusName").asString()).isEqualTo("Completed");
         assertThat(item.get("rating").asInt()).isEqualTo(5);
         assertThat(item.get("feelings").get(0).asString()).isEqualTo("🔥");
         assertThat(item.get("recommendation").asString()).isEqualTo("RECOMMEND");
+        assertThat(item.get("titles").get(0).get("title").asString()).isEqualTo("Duna");
     }
 
     @Test
@@ -86,7 +91,7 @@ class PublicProfileServiceTest {
         UserMedia media = new UserMedia();
         media.setId(10L);
         media.setUser(owner);
-        media.setWork(Works.of("Dune", LocalDate.of(2026, 5, 6)));
+        media.setWork(Works.of("Dune", LocalDate.of(2026, 5, 6), TitleLanguage.PT_BR, "Duna"));
         media.setMediaType(type);
         media.setStatus(status);
         media.setRating(5);

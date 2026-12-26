@@ -12,6 +12,7 @@ import { UserMedia } from '../../models/media/user-media.interface';
 import { FormatPipe } from '../../pipes/format.pipe';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../pipes/system-name.pipe';
+import { WorkTitlePipe } from '../../pipes/work-title.pipe';
 import {
   BadgeComponent,
   BtnComponent,
@@ -33,7 +34,7 @@ import {RecommendationsSectionComponent} from './recommendations-section/recomme
 @Component({
   selector: 'app-home',
   imports: [IconComponent, 
-    CommonModule, RouterLink, FormatPipe, TranslatePipe, SystemNamePipe,
+    CommonModule, RouterLink, FormatPipe, TranslatePipe, SystemNamePipe, WorkTitlePipe,
     CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RatingStarsComponent,
     PageHeaderComponent, SectionComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent, StatCardComponent,
     CountUpDirective, TextLinkComponent, RecommendationsSectionComponent,

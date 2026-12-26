@@ -328,8 +328,14 @@ estavam mortos, e o autocomplete ainda arrastava Angular Material e classes do
 Bootstrap (`form-control`, `invalid-feedback`) para dentro do design system. Se
 um deles voltar a ser preciso, escreva de novo seguindo `app-select`.
 
+Foi o que aconteceu com o autocomplete em 2026-12-25: o catálogo de obras precisa
+de busca enquanto se digita, e nasceu o **`app-autocomplete`**, escrito do zero
+sobre `app-select` (mesmo teclado, mesmo `role="listbox"`, mesmo `track` por
+chave estável), sem Material e sem Bootstrap. **Quem busca é a tela**: o
+componente só emite `termChange` (com espera) e desenha o que vier em `options`.
+
 **Todo campo traz o próprio rótulo e o próprio erro.** `app-select`,
-`app-form-input`, `app-form-textarea` e `app-date-picker-input` têm `label`,
+`app-autocomplete`, `app-form-input`, `app-form-textarea` e `app-date-picker-input` têm `label`,
 `required`, `errorMessage` e `hint`; grupo de controles (estrelas, chips,
 caixas) usa `app-field-group` — `<label>` ou `<p class="ios-label">` solto ao
 lado de um campo é defeito.

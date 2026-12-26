@@ -29,7 +29,7 @@
   }
 
   @if (!loading && media) {
-    <app-page-header [title]="media.title" backLink="/media">
+    <app-page-header [title]="media.work | workTitle: media.title" backLink="/media">
       <app-btn headerActions variant="secondary" size="sm" icon="pen" [routerLink]="['/media', media.id, 'edit']">{{ 'common.edit' | translate }}</app-btn>
       <app-btn headerActions variant="danger" size="sm" icon="trash" (click)="delete()">{{ 'common.delete' | translate }}</app-btn>
     </app-page-header>

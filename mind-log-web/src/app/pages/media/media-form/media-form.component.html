@@ -42,10 +42,20 @@
           <app-card padding="sm">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="sm:col-span-2">
-                <app-form-input size="sm" formControlName="title" [label]="'media.title' | translate" [required]="true"
-                                [placeholder]="'media.titlePlaceholder' | translate"
-                                [invalid]="f['title'].invalid && f['title'].touched"
-                                [errorMessage]="'media.titleRequired' | translate"></app-form-input>
+                <app-autocomplete formControlName="workId"
+                                  [label]="'media.title' | translate"
+                                  [required]="true"
+                                  [placeholder]="'media.titlePlaceholder' | translate"
+                                  [options]="workOptions"
+                                  [loading]="searchingWorks"
+                                  [selectedLabel]="selectedWorkLabel"
+                                  [createLabel]="'media.createWork' | translate"
+                                  [hint]="'media.titleHint' | translate"
+                                  [invalid]="f['title'].invalid && f['title'].touched"
+                                  [errorMessage]="'media.titleRequired' | translate"
+                                  (termChange)="searchWorks($event)"
+                                  (textChange)="onTitleTyped($event)"
+                                  (optionSelected)="onWorkChosen($event)"></app-autocomplete>
               </div>
 
               <div>
@@ -55,7 +65,8 @@
                             [options]="mediaTypeOptions"
                             [placeholder]="'media.selectType' | translate"
                             [invalid]="f['mediaTypeId'].invalid && f['mediaTypeId'].touched"
-                            [errorMessage]="'media.required' | translate"></app-select>
+                            [errorMessage]="'media.required' | translate"
+                            (valueChange)="onMediaTypeChange($event)"></app-select>
               </div>
 
               <div>
@@ -105,7 +116,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <app-date-picker-input formControlName="startDate" [label]="'media.startDate' | translate"></app-date-picker-input>
               <app-date-picker-input formControlName="endDate" [label]="'media.endDate' | translate"></app-date-picker-input>
-              <app-date-picker-input formControlName="nextReleaseDate" [label]="'media.nextRelease' | translate"></app-date-picker-input>
+              <app-date-picker-input formControlName="nextReleaseDate" [label]="'media.nextRelease' | translate"
+                                     [hint]="'media.nextReleaseHint' | translate"></app-date-picker-input>
             </div>
           </app-card>
 

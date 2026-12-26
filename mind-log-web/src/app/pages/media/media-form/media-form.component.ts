@@ -9,12 +9,15 @@ import { ToastrService } from 'ngx-toastr';
 import { UserMediaService } from '../../../services/user-media.service';
 import { MediaTypeService } from '../../../services/media-type.service';
 import { StatusService } from '../../../services/status.service';
+import { WorkService } from '../../../services/work.service';
 import { MediaType } from '../../../models/media/media-type.interface';
 import { Status } from '../../../models/media/status.interface';
+import { Work } from '../../../models/media/work.interface';
 import { EmojiPickerComponent } from '../../../shared/ui/emoji-picker/emoji-picker.component';
 import { DatePickerInputComponent } from '../../../shared/ui/date-picker-input/date-picker-input.component';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../../pipes/system-name.pipe';
+import { WorkTitlePipe } from '../../../pipes/work-title.pipe';
 import {IconName} from '../../../shared/ui/icon/icon.component';
 import {
   BadgeComponent,
@@ -29,6 +32,8 @@ import {
   SegmentedOption,
   SelectComponent,
   SelectOption,
+  AutocompleteComponent,
+  AutocompleteOption,
   SkeletonComponent,
   FieldGroupComponent,
   LoadErrorComponent,
@@ -40,12 +45,13 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-media-form',
-  providers: [SystemNamePipe],
+  providers: [SystemNamePipe, WorkTitlePipe],
   imports: [IconComponent, 
     CommonModule, ReactiveFormsModule, RouterLink, EmojiPickerComponent, DatePickerInputComponent, TranslatePipe,
     CardComponent, BtnComponent, PageHeaderComponent, RatingStarsComponent,
     SelectComponent, BadgeComponent, StatusChipComponent, RecommendationChipComponent,
     FormInputComponent, FormTextareaComponent, SegmentedControlComponent, ToggleComponent, SkeletonComponent, FieldGroupComponent, LoadErrorComponent,
+    AutocompleteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './media-form.component.html',
@@ -60,10 +66,16 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly systemName = inject(SystemNamePipe);
+  private readonly workTitle = inject(WorkTitlePipe);
+  private readonly workService = inject(WorkService);
 
   form!: FormGroup;
   mediaTypes: MediaType[] = [];
   statuses: Status[] = [];
+  /** Resultado da busca no catálogo, para o campo de título. */
+  workResults: Work[] = [];
+  searchingWorks = false;
+  selectedWorkLabel = '';
   editId?: number;
   isEdit = false;
   loading = false;
@@ -85,6 +97,9 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
 
   buildForm(): void {
     this.form = this.fb.group({
+      // `title` segue sendo o campo obrigatório: ou o usuário escolheu uma obra (e o nome dela vem
+      // junto em `workId`), ou digitou um nome, que a API usa para reusar ou criar a obra.
+      workId: [null],
       title: ['', [Validators.required, Validators.maxLength(255)]],
       mediaTypeId: [null, Validators.required],
       statusId: [null, Validators.required],
@@ -112,8 +127,10 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
     this.loadError = false;
     this.userMediaService.getById(id).subscribe({
       next: (media) => {
+        this.selectedWorkLabel = this.workTitle.transform(media.work, media.title);
         this.form.patchValue({
-          title: media.title,
+          workId: media.work?.id ?? null,
+          title: this.selectedWorkLabel,
           mediaTypeId: media.mediaType.id,
           statusId: media.status.id,
           rating: media.rating,
@@ -177,7 +194,52 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
     });
   }
 
+  /** Busca no catálogo, restrita ao tipo de mídia já escolhido quando há um. */
+  searchWorks(term: string): void {
+    this.searchingWorks = true;
+    this.workService.search(term, this.form.get('mediaTypeId')?.value ?? undefined).subscribe({
+      next: (page) => {
+        this.workResults = page.content;
+        this.searchingWorks = false;
+      },
+      error: () => {
+        this.workResults = [];
+        this.searchingWorks = false;
+      }
+    });
+  }
+
+  /** O nome digitado é o que vai para a API quando nenhuma obra do catálogo foi escolhida. */
+  onTitleTyped(text: string): void {
+    this.form.patchValue({ title: text });
+    this.form.markAsDirty();
+  }
+
+  /** Escolher uma obra também resolve o tipo de mídia: a obra vive dentro de um. */
+  onWorkChosen(option: AutocompleteOption): void {
+    const work = this.workResults.find(w => w.id === option.value);
+    if (!work) return;
+    this.selectedWorkLabel = this.workTitle.transform(work, work.canonicalTitle);
+    this.form.patchValue({ title: this.selectedWorkLabel, mediaTypeId: work.mediaType.id });
+    this.form.markAsDirty();
+  }
+
+  /** Trocar o tipo desfaz a escolha da obra: uma obra de outro tipo não serve para esta entrada. */
+  onMediaTypeChange(mediaTypeId: number): void {
+    const work = this.workResults.find(w => w.id === this.form.get('workId')?.value);
+    if (work && work.mediaType.id !== mediaTypeId) this.form.patchValue({ workId: null });
+    this.workResults = [];
+  }
+
   get f() { return this.form.controls; }
+
+  get workOptions(): AutocompleteOption[] {
+    return this.workResults.map(w => ({
+      value: w.id,
+      label: this.workTitle.transform(w, w.canonicalTitle),
+      sublabel: [this.systemName.transform(w.mediaType.name), w.releaseYear].filter(Boolean).join(' · '),
+    }));
+  }
 
   get mediaTypeOptions(): SelectOption[] {
     return this.mediaTypes.map(t => ({ value: t.id, label: this.systemName.transform(t.name) }));

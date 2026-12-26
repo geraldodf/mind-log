@@ -9,6 +9,7 @@ import { PlannedGroup } from '../../models/media/planned-group.interface';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import {CountLabelPipe} from '../../pipes/count-label.pipe';
 import { SystemNamePipe } from '../../pipes/system-name.pipe';
+import { WorkTitlePipe } from '../../pipes/work-title.pipe';
 import {
   BadgeComponent,
   BtnComponent,
@@ -25,7 +26,7 @@ import {IconComponent} from '../../shared/ui/icon/icon.component';
 @Component({
   selector: 'app-planned',
   imports: [CountLabelPipe, IconComponent, 
-    NgClass, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, TranslatePipe, SystemNamePipe,
+    NgClass, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, TranslatePipe, SystemNamePipe, WorkTitlePipe,
     CardComponent, BadgeComponent, BtnComponent, IconBtnComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent,
     SkeletonComponent, RatingStarsComponent,
   ],

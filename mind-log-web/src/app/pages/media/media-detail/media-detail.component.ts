@@ -10,6 +10,7 @@ import { UserMedia, UserMediaUpdateDTO } from '../../../models/media/user-media.
 import { Status } from '../../../models/media/status.interface';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../../pipes/system-name.pipe';
+import { WorkTitlePipe } from '../../../pipes/work-title.pipe';
 import { I18nService } from '../../../services/i18n.service';
 import {
   BadgeComponent,
@@ -29,7 +30,7 @@ import {
 @Component({
   selector: 'app-media-detail',
   imports: [
-    CommonModule, FormsModule, TranslatePipe, SystemNamePipe,
+    CommonModule, FormsModule, TranslatePipe, SystemNamePipe, WorkTitlePipe,
     CardComponent, BtnComponent, BadgeComponent, RecommendationChipComponent, RatingStarsComponent,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent, SelectComponent, StatusChipComponent,
   ],

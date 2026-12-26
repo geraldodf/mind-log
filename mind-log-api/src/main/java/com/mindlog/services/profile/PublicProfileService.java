@@ -9,6 +9,7 @@ import com.mindlog.repositories.FollowRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.UserRepository;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.work.WorkService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,7 @@ public class PublicProfileService {
     private final UserRepository userRepository;
     private final UserMediaRepository userMediaRepository;
     private final FollowRepository followRepository;
+    private final WorkService workService;
 
     public PublicProfileDTO getProfile(String username) {
         User user = userRepository.findUserByUsername(username)
@@ -44,6 +46,7 @@ public class PublicProfileService {
         return new PublicMediaDTO(
                 media.getId(),
                 media.getWork().getCanonicalTitle(),
+                workService.toSummaryDTO(media.getWork()).titles(),
                 media.getMediaType().getName(),
                 media.getStatus().getName(),
                 media.getRating(),

@@ -12,6 +12,7 @@ import { Status } from '../../../models/media/status.interface';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import {CountLabelPipe} from '../../../pipes/count-label.pipe';
 import { SystemNamePipe } from '../../../pipes/system-name.pipe';
+import { WorkTitlePipe } from '../../../pipes/work-title.pipe';
 import { FilterDropdownComponent } from '../../../shared/ui/filter-dropdown/filter-dropdown.component';
 import { SearchInputComponent } from '../../../shared/ui/search-input/search-input.component';
 import { I18nService } from '../../../services/i18n.service';
@@ -39,7 +40,7 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
 @Component({
   selector: 'app-media-list',
   imports: [CountLabelPipe, IconComponent, 
-    CommonModule, RouterLink, FormsModule, TranslatePipe, SystemNamePipe, FilterDropdownComponent, SearchInputComponent,
+    CommonModule, RouterLink, FormsModule, TranslatePipe, SystemNamePipe, WorkTitlePipe, FilterDropdownComponent, SearchInputComponent,
     CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RecommendationChipComponent, RatingStarsComponent,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent, SelectComponent,
     IconBtnComponent, PaginationComponent, SegmentedControlComponent,

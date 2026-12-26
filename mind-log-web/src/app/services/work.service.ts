@@ -1,0 +1,26 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+import { Work, WorkSaveDTO } from '../models/media/work.interface';
+import { Pageable } from '../models/util/pageable.interface';
+
+@Injectable({ providedIn: 'root' })
+export class WorkService {
+  private readonly http = inject(HttpClient);
+  private readonly BASE = `${environment.apiPath}/v1/works`;
+
+  /** Busca pelo nome em qualquer idioma. Termo curto a API devolve vazio, sem varrer o catálogo. */
+  search(term: string, mediaTypeId?: number, size = 8) {
+    let params = new HttpParams().set('term', term).set('size', size.toString());
+    if (mediaTypeId) params = params.set('mediaTypeId', mediaTypeId.toString());
+    return this.http.get<Pageable<Work>>(this.BASE, { params });
+  }
+
+  getById(id: number) {
+    return this.http.get<Work>(`${this.BASE}/${id}`);
+  }
+
+  create(dto: WorkSaveDTO) {
+    return this.http.post<Work>(this.BASE, dto);
+  }
+}

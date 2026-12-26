@@ -1,5 +1,6 @@
 package com.mindlog.data.dtos.profile;
 
+import com.mindlog.data.dtos.work.WorkTitleDTO;
 import com.mindlog.data.enums.Recommendation;
 
 import java.util.List;
@@ -11,7 +12,10 @@ import java.util.List;
  */
 public record PublicMediaDTO(
         Long id,
+        /** Nome canônico da obra. */
         String title,
+        /** Os nomes da obra nos outros idiomas: dado do catálogo, público como ele. */
+        List<WorkTitleDTO> titles,
         String mediaTypeName,
         String statusName,
         Integer rating,
