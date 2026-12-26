@@ -39,6 +39,18 @@ public class MediaTypeService {
                 .toList();
     }
 
+    /**
+     * Tipo de mídia que o usuário pode usar: do sistema ou dele mesmo. O tipo personalizado de
+     * outra pessoa responde como inexistente, para não confirmar que o id existe nem devolver o
+     * nome dele.
+     */
+    public MediaType findUsable(Long id, Long userId) {
+        return repository.findById(id)
+                .filter(t -> Boolean.TRUE.equals(t.getIsSystem())
+                        || (t.getUser() != null && t.getUser().getId().equals(userId)))
+                .orElseThrow(() -> new ResourceNotFoundException("Media type not found."));
+    }
+
     @Transactional
     public MediaTypeDTO create(MediaTypeCreateDTO dto) {
         User user = authService.authenticated();

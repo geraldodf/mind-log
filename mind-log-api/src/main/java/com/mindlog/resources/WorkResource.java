@@ -1,0 +1,42 @@
+package com.mindlog.resources;
+
+import com.mindlog.data.dtos.work.WorkDTO;
+import com.mindlog.data.dtos.work.WorkSaveDTO;
+import com.mindlog.services.work.WorkService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * O catálogo global de obras. Leitura aberta a qualquer usuário conectado, como o resto do app:
+ * os nomes das obras não são de ninguém. Criar é de qualquer usuário; editar é do admin.
+ */
+@RestController
+@RequestMapping("/v1/works")
+@RequiredArgsConstructor
+public class WorkResource {
+
+    private final WorkService service;
+
+    @GetMapping
+    public ResponseEntity<Page<WorkDTO>> search(
+            @RequestParam(required = false) String term,
+            @RequestParam(required = false) Long mediaTypeId,
+            Pageable pageable) {
+        return ResponseEntity.ok(service.search(term, mediaTypeId, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<WorkDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<WorkDTO> create(@RequestBody @Valid WorkSaveDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
+    }
+}

@@ -9,6 +9,7 @@ import com.mindlog.repositories.*;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.exceptions.ForbiddenException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.mediatype.MediaTypeService;
 import com.mindlog.services.work.WorkService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,9 +29,9 @@ import static org.mockito.Mockito.*;
 class UserMediaServiceTest {
 
     @Mock private UserMediaRepository repository;
-    @Mock private MediaTypeRepository mediaTypeRepository;
     @Mock private StatusRepository statusRepository;
     @Mock private WorkRepository workRepository;
+    @Mock private MediaTypeService mediaTypeService;
     @Mock private WorkService workService;
     @Mock private AuthService authService;
 
@@ -79,7 +80,7 @@ class UserMediaServiceTest {
         saved.setIsFavorite(false);
 
         when(authService.authenticated()).thenReturn(user);
-        when(mediaTypeRepository.findById(1L)).thenReturn(Optional.of(mediaType));
+        when(mediaTypeService.findUsable(1L, 1L)).thenReturn(mediaType);
         when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
         when(workService.findOrCreate(any(), anyString(), any(), any())).thenReturn(Works.of("Inception"));
         when(repository.save(any(UserMedia.class))).thenReturn(saved);
@@ -121,7 +122,7 @@ class UserMediaServiceTest {
         foreign.setUser(other);
 
         when(authService.authenticated()).thenReturn(user);
-        when(mediaTypeRepository.findById(9L)).thenReturn(Optional.of(foreign));
+        when(mediaTypeService.findUsable(9L, 1L)).thenThrow(new ResourceNotFoundException("Media type not found."));
 
         assertThatThrownBy(() -> service.create(saveDTO(9L, 1L)))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -139,7 +140,7 @@ class UserMediaServiceTest {
         foreign.setUser(other);
 
         when(authService.authenticated()).thenReturn(user);
-        when(mediaTypeRepository.findById(1L)).thenReturn(Optional.of(mediaType));
+        when(mediaTypeService.findUsable(1L, 1L)).thenReturn(mediaType);
         when(statusRepository.findById(9L)).thenReturn(Optional.of(foreign));
 
         assertThatThrownBy(() -> service.create(saveDTO(1L, 9L)))
@@ -164,7 +165,7 @@ class UserMediaServiceTest {
 
         when(authService.authenticated()).thenReturn(user);
         when(repository.findById(1L)).thenReturn(Optional.of(media));
-        when(mediaTypeRepository.findById(9L)).thenReturn(Optional.of(foreign));
+        when(mediaTypeService.findUsable(9L, 1L)).thenThrow(new ResourceNotFoundException("Media type not found."));
 
         assertThatThrownBy(() -> service.update(1L, saveDTO(9L, 1L)))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -189,7 +190,7 @@ class UserMediaServiceTest {
         saved.setIsFavorite(false);
 
         when(authService.authenticated()).thenReturn(user);
-        when(mediaTypeRepository.findById(5L)).thenReturn(Optional.of(own));
+        when(mediaTypeService.findUsable(5L, 1L)).thenReturn(own);
         when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
         when(workService.findOrCreate(any(), anyString(), any(), any())).thenReturn(Works.of("Inception"));
         when(repository.save(any(UserMedia.class))).thenReturn(saved);
@@ -208,7 +209,7 @@ class UserMediaServiceTest {
         work.setMediaType(otherType);
 
         when(authService.authenticated()).thenReturn(user);
-        when(mediaTypeRepository.findById(1L)).thenReturn(Optional.of(mediaType));
+        when(mediaTypeService.findUsable(1L, 1L)).thenReturn(mediaType);
         when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
         when(workRepository.findById(3L)).thenReturn(Optional.of(work));
 
@@ -226,7 +227,7 @@ class UserMediaServiceTest {
     @Test
     void create_shouldRejectWhenNeitherWorkNorTitleIsGiven() {
         when(authService.authenticated()).thenReturn(user);
-        when(mediaTypeRepository.findById(1L)).thenReturn(Optional.of(mediaType));
+        when(mediaTypeService.findUsable(1L, 1L)).thenReturn(mediaType);
         when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
 
         UserMediaSaveDTO dto = new UserMediaSaveDTO(

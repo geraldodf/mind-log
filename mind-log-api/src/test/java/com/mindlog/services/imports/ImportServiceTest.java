@@ -63,7 +63,7 @@ class ImportServiceTest {
         service = new ImportService(
                 List.of(new LetterboxdParser(), new GoodreadsParser(), new MyAnimeListParser()),
                 userMediaRepository, mediaTypeRepository, statusRepository,
-                new WorkService(workRepository), authService);
+                new WorkService(workRepository, null, null), authService);
         lenient().when(workRepository.save(any(Work.class))).thenAnswer(i -> i.getArgument(0));
 
         user = new User();

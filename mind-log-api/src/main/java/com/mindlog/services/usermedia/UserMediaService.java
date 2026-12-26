@@ -15,13 +15,13 @@ import com.mindlog.data.models.Status;
 import com.mindlog.data.models.User;
 import com.mindlog.data.models.UserMedia;
 import com.mindlog.data.models.Work;
-import com.mindlog.repositories.MediaTypeRepository;
 import com.mindlog.repositories.StatusRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.exceptions.ForbiddenException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.mediatype.MediaTypeService;
 import com.mindlog.services.work.WorkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,9 +48,9 @@ public class UserMediaService {
     private static final String PLANNED_STATUS = "Planned";
 
     private final UserMediaRepository repository;
-    private final MediaTypeRepository mediaTypeRepository;
     private final StatusRepository statusRepository;
     private final WorkRepository workRepository;
+    private final MediaTypeService mediaTypeService;
     private final WorkService workService;
     private final AuthService authService;
 
@@ -83,7 +83,7 @@ public class UserMediaService {
     public UserMediaDTO create(UserMediaSaveDTO dto) {
         User user = authService.authenticated();
 
-        MediaType mediaType = findUsableMediaType(dto.mediaTypeId(), user.getId());
+        MediaType mediaType = mediaTypeService.findUsable(dto.mediaTypeId(), user.getId());
         Status status = findUsableStatus(dto.statusId(), user.getId());
 
         UserMedia media = new UserMedia();
@@ -117,7 +117,7 @@ public class UserMediaService {
             throw new ForbiddenException("You can only edit your own entries.");
         }
 
-        MediaType mediaType = findUsableMediaType(dto.mediaTypeId(), user.getId());
+        MediaType mediaType = mediaTypeService.findUsable(dto.mediaTypeId(), user.getId());
         Status status = findUsableStatus(dto.statusId(), user.getId());
 
         media.setWork(resolveWork(dto, mediaType, user));
@@ -284,19 +284,7 @@ public class UserMediaService {
         return workService.findOrCreate(mediaType, dto.title(), dto.nextReleaseDate(), user);
     }
 
-    /**
-     * Tipo de mídia que o usuário pode usar: do sistema ou dele mesmo. O tipo
-     * personalizado de outra pessoa responde como inexistente, para não
-     * confirmar que o id existe nem devolver o nome dele no DTO.
-     */
-    private MediaType findUsableMediaType(Long id, Long userId) {
-        return mediaTypeRepository.findById(id)
-                .filter(t -> Boolean.TRUE.equals(t.getIsSystem())
-                        || (t.getUser() != null && t.getUser().getId().equals(userId)))
-                .orElseThrow(() -> new ResourceNotFoundException("Media type not found."));
-    }
-
-    /** Mesma regra de {@link #findUsableMediaType} para status. */
+    /** Mesma regra de {@link MediaTypeService#findUsable} para status. */
     private Status findUsableStatus(Long id, Long userId) {
         return statusRepository.findById(id)
                 .filter(s -> Boolean.TRUE.equals(s.getIsSystem())

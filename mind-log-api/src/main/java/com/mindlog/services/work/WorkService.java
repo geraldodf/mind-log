@@ -2,19 +2,29 @@ package com.mindlog.services.work;
 
 import com.mindlog.data.dtos.mediatype.MediaTypeDTO;
 import com.mindlog.data.dtos.work.WorkDTO;
+import com.mindlog.data.dtos.work.WorkSaveDTO;
 import com.mindlog.data.dtos.work.WorkSummaryDTO;
 import com.mindlog.data.dtos.work.WorkTitleDTO;
+import com.mindlog.data.enums.TitleLanguage;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.User;
 import com.mindlog.data.models.Work;
+import com.mindlog.data.models.WorkTitle;
 import com.mindlog.repositories.WorkRepository;
+import com.mindlog.services.AuthService;
+import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.mediatype.MediaTypeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.List;
 
 /**
@@ -27,7 +37,48 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WorkService {
 
+    /** Abaixo disto a busca por nome devolve meio catálogo: a tela pede pelo menos duas letras. */
+    private static final int MIN_SEARCH_LENGTH = 2;
+
     private final WorkRepository repository;
+    private final MediaTypeService mediaTypeService;
+    private final AuthService authService;
+
+    /**
+     * Busca no catálogo por nome, em qualquer idioma de uma vez. Termo curto demais devolve página
+     * vazia em vez de varrer o catálogo inteiro.
+     */
+    public Page<WorkDTO> search(String term, Long mediaTypeId, Pageable pageable) {
+        String q = term == null ? "" : term.trim();
+        if (q.length() < MIN_SEARCH_LENGTH) return Page.empty(pageable);
+        return repository.search(q, mediaTypeId, pageable).map(this::toDTO);
+    }
+
+    public WorkDTO getById(Long id) {
+        return repository.findById(id)
+                .map(this::toDTO)
+                .orElseThrow(() -> new ResourceNotFoundException("Work not found."));
+    }
+
+    /**
+     * Cria uma obra no catálogo. Qualquer usuário cria; quem edita depois é o admin. O nome já
+     * usado dentro do tipo de mídia é recusado, para a busca não devolver dois da mesma obra.
+     */
+    @Transactional
+    public WorkDTO create(WorkSaveDTO dto) {
+        User user = authService.authenticated();
+        MediaType mediaType = mediaTypeService.findUsable(dto.mediaTypeId(), user.getId());
+        String name = dto.canonicalTitle().trim();
+
+        if (repository.findByMediaTypeAndCanonicalTitle(mediaType.getId(), name).isPresent())
+            throw new IllegalArgumentException("A work with this name already exists in this media type.");
+
+        Work work = create(mediaType, name, dto.nextReleaseDate(), user);
+        work.setOriginalLanguage(blankToNull(dto.originalLanguage()));
+        work.setReleaseYear(dto.releaseYear());
+        replaceTitles(work, dto.titles());
+        return toDTO(repository.save(work));
+    }
 
     /**
      * A obra com este nome dentro deste tipo de mídia, criando-a se ainda não existir. É o caminho
@@ -87,6 +138,29 @@ public class WorkService {
         work = repository.save(work);
         log.info("Work created: {} ({}) in media type {}", work.getId(), name, mediaType.getId());
         return work;
+    }
+
+    /**
+     * Troca a lista de nomes da obra pela que veio. Um idioma tem um nome por obra: nome repetido
+     * é recusado em vez de o último calado sobrescrever o primeiro.
+     */
+    private void replaceTitles(Work work, List<WorkTitleDTO> titles) {
+        work.getTitles().clear();
+        if (titles == null) return;
+        Set<TitleLanguage> seen = EnumSet.noneOf(TitleLanguage.class);
+        for (WorkTitleDTO t : titles) {
+            if (!seen.add(t.language()))
+                throw new IllegalArgumentException("A work has one name per language.");
+            WorkTitle title = new WorkTitle();
+            title.setWork(work);
+            title.setLanguage(t.language());
+            title.setTitle(t.title().trim());
+            work.getTitles().add(title);
+        }
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private List<WorkTitleDTO> titles(Work w) {
