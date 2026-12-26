@@ -8,7 +8,10 @@ import com.mindlog.data.dtos.work.WorkMergeDTO;
 import com.mindlog.data.dtos.work.WorkMergeResultDTO;
 import com.mindlog.data.dtos.work.WorkPartDTO;
 import com.mindlog.data.dtos.work.WorkSaveDTO;
+import com.mindlog.data.dtos.enrichment.EnrichBatchDTO;
+import com.mindlog.data.dtos.enrichment.EnrichmentResultDTO;
 import com.mindlog.services.catalog.AdminCatalogService;
+import com.mindlog.services.work.enrichment.WorkEnrichmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,6 +30,7 @@ import java.util.List;
 public class AdminCatalogResource {
 
     private final AdminCatalogService service;
+    private final WorkEnrichmentService enrichmentService;
 
     @GetMapping("/works")
     public ResponseEntity<Page<WorkAdminDTO>> listWorks(@RequestParam(required = false) String term,
@@ -72,6 +76,12 @@ public class AdminCatalogResource {
     public ResponseEntity<CollectionDTO> updateCollection(@PathVariable Long id,
                                                           @RequestBody @Valid CollectionSaveDTO dto) {
         return ResponseEntity.ok(service.updateCollection(id, dto));
+    }
+
+    /** O lote: uma chamada ao modelo por obra, parando quando o limite diário do admin acaba. */
+    @PostMapping("/enrich")
+    public ResponseEntity<List<EnrichmentResultDTO>> enrich(@RequestBody @Valid EnrichBatchDTO dto) {
+        return ResponseEntity.ok(enrichmentService.enrichBatch(dto.workIds()));
     }
 
     @DeleteMapping("/collections/{id}")

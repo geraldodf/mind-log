@@ -53,6 +53,10 @@ export class MediaDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   media?: UserMedia;
+  /** A IA está configurada neste ambiente? Sem isso o botão de atualizar dados não aparece. */
+  enrichmentEnabled = false;
+  enriching = false;
+
   /** A obra com o histórico: temporadas e coleções. Carrega depois da entrada. */
   workDetail?: WorkDetail;
   statuses: Status[] = [];
@@ -64,6 +68,10 @@ export class MediaDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.workService.enrichmentQuota().subscribe({
+      next: (quota) => this.enrichmentEnabled = quota.enabled && quota.remaining > 0,
+      error: () => this.enrichmentEnabled = false
+    });
   }
 
   load(): void {
@@ -102,6 +110,35 @@ export class MediaDetailComponent implements OnInit {
     this.workService.getDetail(media.work.id).subscribe({
       next: (detail) => this.workDetail = detail,
       error: () => this.workDetail = undefined
+    });
+  }
+
+  /**
+   * Pede à IA os dados que faltam na obra. O dado é global, então isto preenche lacuna para todo
+   * mundo que acompanha a obra; nada que já tem valor é trocado.
+   */
+  enrich(): void {
+    const work = this.media?.work;
+    if (!work || this.enriching) return;
+    this.enriching = true;
+    this.workService.enrich(work.id).subscribe({
+      next: (result) => {
+        this.enriching = false;
+        if (result.fromCache) {
+          this.toastr.info(this.i18n.t('work.enrichCached'));
+          return;
+        }
+        if (result.filled.length === 0) {
+          this.toastr.info(this.i18n.t('work.enrichNothing'));
+          return;
+        }
+        this.toastr.success(this.i18n.t('work.enrichDone'));
+        this.load();
+      },
+      error: (err) => {
+        this.enriching = false;
+        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+      }
     });
   }
 

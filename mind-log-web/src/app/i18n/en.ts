@@ -477,6 +477,12 @@ export const en: Record<string, string> = {
   'work.part': 'Part',
   'work.inCollection': 'In collection',
   'work.thisOne': 'This one',
+  'work.catalogue': 'Catalogue',
+  'work.enrich': 'Fill in with AI',
+  'work.enrichHint': 'Fills only what is missing. The data is shared by everyone tracking this work.',
+  'work.enrichDone': 'Catalogue data filled in',
+  'work.enrichNothing': 'Nothing was missing',
+  'work.enrichCached': 'This work was updated recently',
   'work.language.PT_BR': 'Portuguese (Brazil)',
   'work.language.EN': 'English',
   'work.language.JA': 'Japanese',
@@ -522,6 +528,8 @@ export const en: Record<string, string> = {
   'admin.catalog.mergeIntoHint': 'Both works must be of the same media type.',
   'admin.catalog.mergeWarning': 'No library entry is deleted. Someone who had both ends up with two entries of the same work.',
   'admin.catalog.mergeDoubleEntries': 'Some people ended up with two entries of the same work.',
+  'admin.catalog.enrichPage': 'Fill in this page with AI',
+  'admin.catalog.enrichDone': 'Catalogue updated',
 
   // ── Autenticação ────────────────────────────────────────────────────────────
   'auth.signInTagline': 'Sign in to start logging',

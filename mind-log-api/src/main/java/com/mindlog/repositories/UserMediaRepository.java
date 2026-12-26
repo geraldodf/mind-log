@@ -202,6 +202,9 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
 
     long countByWorkId(Long workId);
 
+    /** O gatilho do enriquecimento é da biblioteca: a pessoa precisa acompanhar a obra. */
+    long countByUserIdAndWorkId(Long userId, Long workId);
+
     @Query("""
         SELECT new com.mindlog.data.dtos.admin.UserActivityDTO(
             m.user.id, m.user.username, m.user.picture, COUNT(m))

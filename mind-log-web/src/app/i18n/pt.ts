@@ -477,6 +477,12 @@ export const pt: Record<string, string> = {
   'work.part': 'Parte',
   'work.inCollection': 'Na coleção',
   'work.thisOne': 'Esta',
+  'work.catalogue': 'Catálogo',
+  'work.enrich': 'Preencher com IA',
+  'work.enrichHint': 'Preenche só o que falta. O dado é de todo mundo que acompanha esta obra.',
+  'work.enrichDone': 'Dados do catálogo preenchidos',
+  'work.enrichNothing': 'Não faltava nada',
+  'work.enrichCached': 'Esta obra foi atualizada há pouco',
   'work.language.PT_BR': 'Português (Brasil)',
   'work.language.EN': 'Inglês',
   'work.language.JA': 'Japonês',
@@ -522,6 +528,8 @@ export const pt: Record<string, string> = {
   'admin.catalog.mergeIntoHint': 'As duas obras precisam ser do mesmo tipo de mídia.',
   'admin.catalog.mergeWarning': 'Nenhuma entrada de biblioteca é apagada. Quem tinha as duas fica com duas entradas da mesma obra.',
   'admin.catalog.mergeDoubleEntries': 'Algumas pessoas ficaram com duas entradas da mesma obra',
+  'admin.catalog.enrichPage': 'Preencher esta página com IA',
+  'admin.catalog.enrichDone': 'Catálogo atualizado',
 
   // ── Autenticação ────────────────────────────────────────────────────────────
   'auth.signInTagline': 'Faça login para registrar seus pensamentos',

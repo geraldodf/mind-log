@@ -71,3 +71,17 @@ export interface WorkDetail {
   parts: WorkPart[];
   collections: MediaCollection[];
 }
+
+/** O que o enriquecimento por IA preencheu. `filled` traz os nomes dos campos que estavam vazios. */
+export interface EnrichmentResult {
+  work: Work;
+  filled: string[];
+  fromCache: boolean;
+}
+
+/** Se a IA existe neste ambiente e quanto resta do limite de quem perguntou. */
+export interface EnrichmentQuota {
+  enabled: boolean;
+  remaining: number;
+  dailyLimit: number;
+}

@@ -197,6 +197,16 @@
               </div>
             }
 
+            @if (enrichmentEnabled) {
+              <div class="border-t border-hairline pt-4">
+                <p class="text-xs font-semibold tracking-widest uppercase text-ink-subtle mb-2">{{ 'work.catalogue' | translate }}</p>
+                <app-btn variant="secondary" size="sm" icon="brain" [loading]="enriching" (click)="enrich()">
+                  {{ 'work.enrich' | translate }}
+                </app-btn>
+                <p class="text-xs text-ink-subtle mt-2">{{ 'work.enrichHint' | translate }}</p>
+              </div>
+            }
+
             <div class="border-t border-hairline pt-4 text-xs text-ink-subtle flex flex-col gap-1">
               <span>{{ 'media.added' | translate }} {{ media.createdAt | date:'MMM d, y' }}</span>
               <span>{{ 'media.updated' | translate }} {{ media.updatedAt | date:'MMM d, y' }}</span>

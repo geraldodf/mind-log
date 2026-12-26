@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { MediaCollection, Work, WorkPart, WorkSaveDTO } from '../models/media/work.interface';
+import { EnrichmentResult, MediaCollection, Work, WorkPart, WorkSaveDTO } from '../models/media/work.interface';
 import { Pageable } from '../models/util/pageable.interface';
 
 /** Uma obra na lista do admin: o bastante para varrer o catálogo e achar duplicata. */
@@ -71,6 +71,11 @@ export class AdminCatalogService {
 
   updateCollection(id: number, dto: CollectionSaveDTO) {
     return this.http.put<MediaCollection>(`${this.BASE}/collections/${id}`, dto);
+  }
+
+  /** O lote do admin: uma chamada ao modelo por obra, no máximo 20 por vez. */
+  enrichBatch(workIds: number[]) {
+    return this.http.post<EnrichmentResult[]>(`${this.BASE}/enrich`, { workIds });
   }
 
   deleteCollection(id: number) {

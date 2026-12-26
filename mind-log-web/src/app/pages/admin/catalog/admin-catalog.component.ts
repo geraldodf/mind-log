@@ -4,6 +4,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { AdminCatalogService, WorkAdmin } from '../../../services/admin-catalog.service';
 import { ConfirmationDialogService } from '../../../services/confirmation-dialog.service';
+import { WorkService } from '../../../services/work.service';
 import { ModalService } from '../../../shared/ui/modal/modal.service';
 import { I18nService } from '../../../services/i18n.service';
 import { MediaCollection } from '../../../models/media/work.interface';
@@ -48,6 +49,7 @@ type CatalogSection = 'works' | 'collections';
 export class AdminCatalogComponent implements OnInit {
   private readonly service = inject(AdminCatalogService);
   private readonly modalService = inject(ModalService);
+  private readonly workService = inject(WorkService);
   private readonly confirmationDialog = inject(ConfirmationDialogService);
   private readonly i18n = inject(I18nService);
   private readonly toastr = inject(ToastrService);
@@ -58,6 +60,9 @@ export class AdminCatalogComponent implements OnInit {
   works: WorkAdmin[] = [];
   collections: MediaCollection[] = [];
   loading = true;
+  /** A IA está configurada? Sem isso o lote não aparece. */
+  enrichmentEnabled = false;
+  enriching = false;
   loadError = false;
   page = 0;
   totalPages = 0;
@@ -71,6 +76,10 @@ export class AdminCatalogComponent implements OnInit {
       this.load();
     });
     this.load();
+    this.workService.enrichmentQuota().subscribe({
+      next: (quota) => this.enrichmentEnabled = quota.enabled,
+      error: () => this.enrichmentEnabled = false
+    });
   }
 
   get sectionOptions(): SegmentedOption[] {
@@ -113,6 +122,24 @@ export class AdminCatalogComponent implements OnInit {
   goToPage(page: number): void {
     this.page = page;
     this.load();
+  }
+
+  /** O lote: enriquece as obras desta página, uma chamada ao modelo por obra. */
+  enrichPage(): void {
+    if (this.enriching || this.works.length === 0) return;
+    this.enriching = true;
+    this.service.enrichBatch(this.works.map(w => w.id)).subscribe({
+      next: (results) => {
+        this.enriching = false;
+        const filled = results.filter(r => r.filled.length > 0).length;
+        this.toastr.success(this.i18n.t('admin.catalog.enrichDone'));
+        if (filled > 0) this.load();
+      },
+      error: (err) => {
+        this.enriching = false;
+        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+      }
+    });
   }
 
   editWork(work: WorkAdmin): void {

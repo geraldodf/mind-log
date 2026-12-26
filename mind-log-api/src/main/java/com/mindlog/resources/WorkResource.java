@@ -1,9 +1,12 @@
 package com.mindlog.resources;
 
+import com.mindlog.data.dtos.enrichment.EnrichmentQuotaDTO;
+import com.mindlog.data.dtos.enrichment.EnrichmentResultDTO;
 import com.mindlog.data.dtos.work.WorkDTO;
 import com.mindlog.data.dtos.work.WorkDetailDTO;
 import com.mindlog.data.dtos.work.WorkSaveDTO;
 import com.mindlog.services.work.WorkService;
+import com.mindlog.services.work.enrichment.WorkEnrichmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 public class WorkResource {
 
     private final WorkService service;
+    private final WorkEnrichmentService enrichmentService;
 
     @GetMapping
     public ResponseEntity<Page<WorkDTO>> search(
@@ -29,6 +33,11 @@ public class WorkResource {
             @RequestParam(required = false) Long mediaTypeId,
             Pageable pageable) {
         return ResponseEntity.ok(service.search(term, mediaTypeId, pageable));
+    }
+
+    @GetMapping("/enrichment")
+    public ResponseEntity<EnrichmentQuotaDTO> enrichmentQuota() {
+        return ResponseEntity.ok(enrichmentService.quota());
     }
 
     @GetMapping("/{id}")
@@ -39,5 +48,11 @@ public class WorkResource {
     @PostMapping
     public ResponseEntity<WorkDTO> create(@RequestBody @Valid WorkSaveDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
+    }
+
+    /** Preenche com IA o que falta nos dados da obra. Só para obra que está na biblioteca de quem pede. */
+    @PostMapping("/{id}/enrich")
+    public ResponseEntity<EnrichmentResultDTO> enrich(@PathVariable Long id) {
+        return ResponseEntity.ok(enrichmentService.enrichFromLibrary(id));
     }
 }
