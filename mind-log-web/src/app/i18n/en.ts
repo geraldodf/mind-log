@@ -467,6 +467,14 @@ export const en: Record<string, string> = {
   'ui.skipToContent': 'Skip to content',
   'ui.tagline': 'media log',
 
+  // ── Catálogo de obras ───────────────────────────────────────────────────────
+  'work.history': 'History',
+  'work.season': 'Season',
+  'work.volume': 'Volume',
+  'work.part': 'Part',
+  'work.inCollection': 'In collection',
+  'work.thisOne': 'This one',
+
   // ── Autenticação ────────────────────────────────────────────────────────────
   'auth.signInTagline': 'Sign in to start logging',
   'auth.invalidCredentials': 'Wrong username or password.',

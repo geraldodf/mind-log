@@ -1,6 +1,7 @@
 package com.mindlog.resources;
 
 import com.mindlog.data.dtos.work.WorkDTO;
+import com.mindlog.data.dtos.work.WorkDetailDTO;
 import com.mindlog.data.dtos.work.WorkSaveDTO;
 import com.mindlog.services.work.WorkService;
 import jakarta.validation.Valid;
@@ -31,8 +32,8 @@ public class WorkResource {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<WorkDTO> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
+    public ResponseEntity<WorkDetailDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getDetail(id));
     }
 
     @PostMapping

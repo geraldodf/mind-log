@@ -467,6 +467,14 @@ export const pt: Record<string, string> = {
   'ui.skipToContent': 'Ir para o conteúdo',
   'ui.tagline': 'registro de mídia',
 
+  // ── Catálogo de obras ───────────────────────────────────────────────────────
+  'work.history': 'Histórico',
+  'work.season': 'Temporada',
+  'work.volume': 'Volume',
+  'work.part': 'Parte',
+  'work.inCollection': 'Na coleção',
+  'work.thisOne': 'Esta',
+
   // ── Autenticação ────────────────────────────────────────────────────────────
   'auth.signInTagline': 'Faça login para registrar seus pensamentos',
   'auth.invalidCredentials': 'Usuário ou senha incorretos.',

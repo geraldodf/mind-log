@@ -5,9 +5,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { UserMediaService } from '../../../services/user-media.service';
 import { StatusService } from '../../../services/status.service';
+import { WorkService } from '../../../services/work.service';
 import { ConfirmationDialogService } from '../../../services/confirmation-dialog.service';
 import { UserMedia, UserMediaUpdateDTO } from '../../../models/media/user-media.interface';
 import { Status } from '../../../models/media/status.interface';
+import { CollectionItem, MediaCollection, WorkDetail, WorkPart } from '../../../models/media/work.interface';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../../pipes/system-name.pipe';
 import { WorkTitlePipe } from '../../../pipes/work-title.pipe';
@@ -34,7 +36,7 @@ import {
     CardComponent, BtnComponent, BadgeComponent, RecommendationChipComponent, RatingStarsComponent,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent, SelectComponent, StatusChipComponent,
   ],
-  providers: [SystemNamePipe],
+  providers: [SystemNamePipe, WorkTitlePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './media-detail.component.html',
 })
@@ -43,12 +45,16 @@ export class MediaDetailComponent implements OnInit {
   private readonly statusService = inject(StatusService);
   private readonly confirmationDialog = inject(ConfirmationDialogService);
   private readonly systemName = inject(SystemNamePipe);
+  private readonly workTitle = inject(WorkTitlePipe);
+  private readonly workService = inject(WorkService);
   private readonly i18n = inject(I18nService);
   private readonly toastr = inject(ToastrService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
   media?: UserMedia;
+  /** A obra com o histórico: temporadas e coleções. Carrega depois da entrada. */
+  workDetail?: WorkDetail;
   statuses: Status[] = [];
   loading = true;
   loadError = false;
@@ -70,7 +76,11 @@ export class MediaDetailComponent implements OnInit {
       error: () => this.toastr.error(this.i18n.t('toast.loadFailed'))
     });
     this.userMediaService.getById(+id).subscribe({
-      next: (m) => { this.media = m; this.loading = false; },
+      next: (m) => {
+        this.media = m;
+        this.loading = false;
+        this.loadWorkDetail(m);
+      },
       error: (err) => {
         if (err?.status === 404 || err?.status === 403) {
           this.toastr.error(this.i18n.t('toast.notFound'));
@@ -81,6 +91,33 @@ export class MediaDetailComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  /**
+   * O histórico da obra é extra: se falhar, a tela segue sem as seções em vez de virar erro de
+   * carga, porque a entrada em si já carregou.
+   */
+  loadWorkDetail(media: UserMedia): void {
+    if (!media.work?.id) return;
+    this.workService.getDetail(media.work.id).subscribe({
+      next: (detail) => this.workDetail = detail,
+      error: () => this.workDetail = undefined
+    });
+  }
+
+  /** "Temporada 3", "Volume 2": o rótulo vem do tipo da parte e do número, nunca do banco. */
+  partLabel(part: WorkPart): string {
+    const key = part.kind === 'VOLUME' ? 'work.volume' : part.kind === 'PART' ? 'work.part' : 'work.season';
+    return `${this.i18n.t(key)} ${part.position}`;
+  }
+
+  /** A obra desta entrada dentro da coleção, para marcar onde o usuário está. */
+  isCurrentWork(item: CollectionItem): boolean {
+    return item.workId === this.media?.work?.id;
+  }
+
+  collectionName(collection: MediaCollection): string {
+    return this.workTitle.transform({ canonicalTitle: collection.canonicalName, titles: collection.titles });
   }
 
   get statusOptions(): SelectOption[] {
@@ -167,6 +204,7 @@ export class MediaDetailComponent implements OnInit {
 
   private toDto(media: UserMedia): UserMediaUpdateDTO {
     return {
+      workId: media.work?.id ?? null,
       title: media.title,
       mediaTypeId: media.mediaType.id,
       statusId: media.status.id,

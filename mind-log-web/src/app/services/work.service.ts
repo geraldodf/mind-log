@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { Work, WorkSaveDTO } from '../models/media/work.interface';
+import { Work, WorkDetail, WorkSaveDTO } from '../models/media/work.interface';
 import { Pageable } from '../models/util/pageable.interface';
 
 @Injectable({ providedIn: 'root' })
@@ -16,8 +16,9 @@ export class WorkService {
     return this.http.get<Pageable<Work>>(this.BASE, { params });
   }
 
-  getById(id: number) {
-    return this.http.get<Work>(`${this.BASE}/${id}`);
+  /** A obra com as temporadas e as coleções em que ela está. */
+  getDetail(id: number) {
+    return this.http.get<WorkDetail>(`${this.BASE}/${id}`);
   }
 
   create(dto: WorkSaveDTO) {

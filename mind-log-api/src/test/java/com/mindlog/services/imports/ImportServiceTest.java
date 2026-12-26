@@ -9,11 +9,10 @@ import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.Status;
 import com.mindlog.data.models.User;
 import com.mindlog.data.models.UserMedia;
-import com.mindlog.data.models.Work;
+import com.mindlog.support.Works;
 import com.mindlog.repositories.MediaTypeRepository;
 import com.mindlog.repositories.StatusRepository;
 import com.mindlog.repositories.UserMediaRepository;
-import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.work.WorkService;
 import com.mindlog.services.exceptions.FieldValidationException;
@@ -31,6 +30,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -50,7 +50,7 @@ class ImportServiceTest {
     @Mock private UserMediaRepository userMediaRepository;
     @Mock private MediaTypeRepository mediaTypeRepository;
     @Mock private StatusRepository statusRepository;
-    @Mock private WorkRepository workRepository;
+    @Mock private WorkService workService;
     @Mock private AuthService authService;
 
     private ImportService service;
@@ -63,8 +63,10 @@ class ImportServiceTest {
         service = new ImportService(
                 List.of(new LetterboxdParser(), new GoodreadsParser(), new MyAnimeListParser()),
                 userMediaRepository, mediaTypeRepository, statusRepository,
-                new WorkService(workRepository, null, null), authService);
-        lenient().when(workRepository.save(any(Work.class))).thenAnswer(i -> i.getArgument(0));
+                workService, authService);
+        // A obra sai do título da entrada: as asserções conferem o nome que foi parar na entrada.
+        lenient().when(workService.findOrCreate(any(), anyString(), any(), any()))
+                .thenAnswer(i -> Works.of(i.getArgument(1)));
 
         user = new User();
         user.setId(1L);

@@ -54,6 +54,57 @@
           </app-card>
         }
 
+        @if (workDetail && workDetail.parts.length > 0) {
+          <app-card padding="sm">
+            <h2 class="text-xs font-semibold tracking-widest uppercase text-ink-subtle mb-3">{{ 'work.history' | translate }}</h2>
+            <ul class="flex flex-col gap-2">
+              @for (part of workDetail.parts; track part.id) {
+                <li class="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-2 last:border-0 last:pb-0">
+                  <span class="text-sm text-ink">
+                    <span class="font-semibold">{{ partLabel(part) }}</span>
+                    @if (part.name) {
+                      <span class="text-ink-muted">&nbsp;· {{ part.name }}</span>
+                    }
+                  </span>
+                  @if (part.startDate || part.endDate) {
+                    <span class="text-xs text-ink-subtle tabular-nums">
+                      {{ part.startDate | date:'MMM y' }}@if (part.endDate) { <span>&nbsp;– {{ part.endDate | date:'MMM y' }}</span> }
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
+          </app-card>
+        }
+
+        @if (workDetail) {
+          @for (collection of workDetail.collections; track collection.id) {
+            <app-card padding="sm">
+              <h2 class="text-xs font-semibold tracking-widest uppercase text-ink-subtle mb-3">
+                {{ 'work.inCollection' | translate }}&nbsp;· {{ collectionName(collection) }}
+              </h2>
+              <ol class="flex flex-col gap-2">
+                @for (item of collection.works; track item.workId) {
+                  <li class="flex flex-wrap items-baseline gap-2 border-b border-hairline pb-2 last:border-0 last:pb-0"
+                      [class.font-semibold]="isCurrentWork(item)">
+                    <span class="text-xs text-ink-subtle tabular-nums w-6">{{ item.position }}.</span>
+                    <span class="flex-1 min-w-0 text-sm" [class.text-link]="isCurrentWork(item)"
+                          [class.text-ink]="!isCurrentWork(item)">
+                      {{ item | workTitle }}
+                      @if (item.releaseYear) {
+                        <span class="text-xs text-ink-subtle tabular-nums">&nbsp;({{ item.releaseYear }})</span>
+                      }
+                    </span>
+                    @if (isCurrentWork(item)) {
+                      <app-badge tone="primary">{{ 'work.thisOne' | translate }}</app-badge>
+                    }
+                  </li>
+                }
+              </ol>
+            </app-card>
+          }
+        }
+
         @if (!hasText) {
           <app-card padding="lg">
             <app-empty-state [compact]="true"

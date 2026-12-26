@@ -50,6 +50,17 @@ public class Work {
     @BatchSize(size = 50)
     private List<WorkTitle> titles = new ArrayList<>();
 
+    /** Temporadas, volumes ou partes: o histórico da obra. */
+    @OneToMany(mappedBy = "work", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position ASC")
+    @BatchSize(size = 50)
+    private List<WorkPart> parts = new ArrayList<>();
+
+    /** As coleções em que a obra está, pela linha de ligação que guarda a posição. */
+    @OneToMany(mappedBy = "work")
+    @BatchSize(size = 50)
+    private List<CollectionWork> collections = new ArrayList<>();
+
     @CreationTimestamp
     private Instant createdAt;
 

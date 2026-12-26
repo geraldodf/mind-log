@@ -11,12 +11,10 @@ import com.mindlog.support.Works;
 import com.mindlog.repositories.FollowRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.UserRepository;
-import com.mindlog.services.work.WorkService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -37,7 +35,6 @@ class PublicProfileServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private UserMediaRepository userMediaRepository;
     @Mock private FollowRepository followRepository;
-    @Spy private WorkService workService = new WorkService(null, null, null);
 
     @InjectMocks
     private PublicProfileService service;

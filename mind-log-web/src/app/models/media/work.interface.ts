@@ -35,3 +35,39 @@ export interface WorkSaveDTO {
   nextReleaseDate?: string | null;
   titles?: WorkTitle[];
 }
+
+/** O que uma parte de uma obra é: a tela monta o rótulo a partir disto e do número. */
+export type WorkPartKind = 'SEASON' | 'VOLUME' | 'PART';
+
+/** Temporada, volume ou parte de uma obra, com quando foi. */
+export interface WorkPart {
+  id: number;
+  kind: WorkPartKind;
+  position: number;
+  name: string | null;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+/** Uma obra como ela aparece na lista de uma coleção. */
+export interface CollectionItem extends WorkTitleSource {
+  workId: number;
+  mediaTypeName: string;
+  releaseYear: number | null;
+  position: number;
+}
+
+/** Saga, trilogia ou franquia, com as obras na ordem dela. */
+export interface MediaCollection {
+  id: number;
+  canonicalName: string;
+  titles: WorkTitle[];
+  works: CollectionItem[];
+}
+
+/** A obra com o histórico dela: o que a tela de detalhe mostra. */
+export interface WorkDetail {
+  work: Work;
+  parts: WorkPart[];
+  collections: MediaCollection[];
+}

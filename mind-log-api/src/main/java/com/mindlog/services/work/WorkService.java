@@ -2,6 +2,8 @@ package com.mindlog.services.work;
 
 import com.mindlog.data.dtos.mediatype.MediaTypeDTO;
 import com.mindlog.data.dtos.work.WorkDTO;
+import com.mindlog.data.dtos.work.WorkDetailDTO;
+import com.mindlog.data.dtos.work.WorkPartDTO;
 import com.mindlog.data.dtos.work.WorkSaveDTO;
 import com.mindlog.data.dtos.work.WorkSummaryDTO;
 import com.mindlog.data.dtos.work.WorkTitleDTO;
@@ -9,10 +11,12 @@ import com.mindlog.data.enums.TitleLanguage;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.User;
 import com.mindlog.data.models.Work;
+import com.mindlog.data.models.WorkPart;
 import com.mindlog.data.models.WorkTitle;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.collection.MediaCollectionService;
 import com.mindlog.services.mediatype.MediaTypeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +46,7 @@ public class WorkService {
 
     private final WorkRepository repository;
     private final MediaTypeService mediaTypeService;
+    private final MediaCollectionService collectionService;
     private final AuthService authService;
 
     /**
@@ -58,6 +63,13 @@ public class WorkService {
         return repository.findById(id)
                 .map(this::toDTO)
                 .orElseThrow(() -> new ResourceNotFoundException("Work not found."));
+    }
+
+    /** A obra com o histórico: as temporadas ou volumes e as coleções em que ela está. */
+    public WorkDetailDTO getDetail(Long id) {
+        Work work = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Work not found."));
+        return new WorkDetailDTO(toDTO(work), parts(work), collectionService.forWork(work));
     }
 
     /**
@@ -161,6 +173,14 @@ public class WorkService {
 
     private String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private List<WorkPartDTO> parts(Work w) {
+        return w.getParts().stream()
+                .sorted(Comparator.comparing(WorkPart::getPosition))
+                .map(p -> new WorkPartDTO(p.getId(), p.getKind(), p.getPosition(), p.getName(),
+                        p.getStartDate(), p.getEndDate()))
+                .toList();
     }
 
     private List<WorkTitleDTO> titles(Work w) {
