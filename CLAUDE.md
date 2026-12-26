@@ -139,6 +139,10 @@ Armadilhas do backend já pagas (não repetir):
 - **Virtual threads desligados de propósito** (`spring.threads.virtual.enabled=false`, decisão de 2026-11-19): o Java 25
   ainda prende virtual thread na inicialização de classe, a rajada da partida que travou o mm-api, e esta carga não
   ganha nada com eles.
+- **`user.hasRole()` fora de transação estoura.** `roles` é `@ManyToMany` LAZY, `authenticated()` devolve a entidade
+  já destacada e `open-in-view` está desligado: ler o papel num serviço sem `@Transactional` derruba o endpoint com
+  `LazyInitializationException` (foi o 500 do `GET /v1/works/enrichment`). Use `AuthService.isAdmin(user)`, que lê o
+  papel por consulta.
 
 ### Frontend (mind-log-web)
 | Tecnologia | Versão |
@@ -525,6 +529,15 @@ Claro e escuro são igualmente de primeira classe. `ThemeService` respeita
   item (o `app-select`), o nó some entre o `mousedown` e o `mouseup` e o navegador **nunca
   dispara o `click`**: a opção simplesmente não seleciona, sem erro nenhum no console
   (só o teclado continua funcionando). Foi o defeito de 2026-12-01.
+- **`required` junto de `formControlName` liga o validador do Angular**, não só o asterisco do
+  rótulo: o seletor do `RequiredValidator` é `[required][formControlName]`, e ele casa com
+  qualquer elemento, componente da biblioteca incluído. No campo de título da mídia isso travava o
+  salvar sem mensagem nenhuma, porque o controle guarda o **id da obra**, que fica vazio de
+  propósito enquanto a pessoa está criando uma obra nova. Para esse caso o `app-autocomplete` tem
+  `requiredMark`, que desenha só o asterisco. Foi o defeito de 2026-12-25.
+- **Devolver o foco ao fechar um painel reabre o painel** se o `(focus)` do campo abre pelo texto
+  digitado: escolher uma opção com o mouse fechava e reabria a lista em cima dos campos de baixo.
+  Quem fecha devolvendo o foco precisa marcar que o próximo `focus` não abre.
 
 ### Layout das páginas
 

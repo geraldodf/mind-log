@@ -267,6 +267,6 @@ public class WorkEnrichmentService {
     }
 
     private boolean isAdmin(User user) {
-        return user.hasRole(RolesENUM.ADMIN.getValue());
+        return authService.isAdmin(user);
     }
 }

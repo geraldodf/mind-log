@@ -17,6 +17,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findUserByUsername(String username);
 
+    /**
+     * O papel sem tocar na coleção LAZY: `hasRole` num usuário vindo de `authenticated()` fora de
+     * transação estoura `LazyInitializationException`, porque open-in-view está desligado.
+     */
+    @Query("SELECT COUNT(u) > 0 FROM User u JOIN u.roles r WHERE u.id = :id AND r.authority = :authority")
+    boolean hasAuthority(@Param("id") Long id, @Param("authority") String authority);
+
     /** Trava a linha do usuário até o fim da transação: serializa o limite diário de recomendações. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM User u WHERE u.id = :id")

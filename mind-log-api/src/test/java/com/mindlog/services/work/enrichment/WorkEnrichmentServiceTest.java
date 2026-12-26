@@ -138,6 +138,7 @@ class WorkEnrichmentServiceTest {
     @Test
     void shouldLetTheAdminGoPastTheUserLimitAndWithoutTheWorkInTheLibrary() {
         user.addRole(role("ROLE_ADMIN"));
+        when(authService.isAdmin(user)).thenReturn(true);
         when(userMediaRepository.countByUserIdAndWorkId(1L, 1L)).thenReturn(0L);
         when(enrichmentRepository.countByRequestedByIdAndCreatedAtAfter(anyLong(), any())).thenReturn(50L);
         when(parser.parse(any())).thenReturn(enriched(2008, null, null, List.of(), List.of(), null));
@@ -252,6 +253,7 @@ class WorkEnrichmentServiceTest {
     @Test
     void batch_shouldStopWhenTheDailyLimitRunsOut() {
         user.addRole(role("ROLE_ADMIN"));
+        when(authService.isAdmin(user)).thenReturn(true);
         when(workRepository.findById(2L)).thenReturn(Optional.of(work));
         when(enrichmentRepository.countByRequestedByIdAndCreatedAtAfter(anyLong(), any()))
                 .thenReturn(99L).thenReturn(100L);

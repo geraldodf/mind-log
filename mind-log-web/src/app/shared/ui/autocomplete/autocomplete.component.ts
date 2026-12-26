@@ -53,7 +53,7 @@ export interface AutocompleteOption {
   template: `
     @if (label) {
       <label [for]="inputId" class="ios-label">
-        {{ label }}@if (required) {
+        {{ label }}@if (required || requiredMark) {
           <span class="text-danger-700 dark:text-danger-400" aria-hidden="true">&nbsp;*</span>
         }
       </label>
@@ -179,6 +179,12 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
   @Input() ariaLabel = '';
   @Input() placeholder = '';
   @Input() required = false;
+  /**
+   * Asterisco de obrigatório SEM o validador do Angular: escrever `required` junto de
+   * `formControlName` liga o RequiredValidator no controle, e aqui o controle guarda o id da obra,
+   * que fica vazio de propósito quando a pessoa está criando uma obra nova.
+   */
+  @Input() requiredMark = false;
   @Input() invalid = false;
   @Input() errorMessage = '';
   @Input() hint = '';
@@ -212,6 +218,7 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
 
   text = '';
   open = false;
+  private skipNextFocusOpen = false;
   value: any = null;
   disabled = false;
   activeIndex = -1;
@@ -273,6 +280,12 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
   }
 
   onFocus(): void {
+    // Escolher uma opção devolve o foco ao campo; sem esta trava o painel reabriria em cima do
+    // resto do formulário logo depois do clique.
+    if (this.skipNextFocusOpen) {
+      this.skipNextFocusOpen = false;
+      return;
+    }
     if (this.text.trim().length >= this.minLength) this.open = true;
   }
 
@@ -379,6 +392,7 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
 
   private close(restoreFocus = true): void {
     if (!this.open) return;
+    this.skipNextFocusOpen = restoreFocus;
     this.open = false;
     this.activeIndex = -1;
     this.onTouched();

@@ -80,4 +80,18 @@ class AuthServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
         verify(repository, never()).save(any());
     }
+
+    /**
+     * O papel vem de uma consulta, não da coleção da entidade: quem chama fora de transação (o
+     * enriquecimento por IA) quebraria com LazyInitializationException ao percorrer `roles`.
+     */
+    @Test
+    void isAdmin_shouldReadTheRoleFromTheDatabaseWithoutTouchingTheEntityCollection() {
+        User user = new User();
+        user.setId(7L);
+        when(repository.hasAuthority(7L, "ROLE_ADMIN")).thenReturn(true);
+
+        assertThat(service.isAdmin(user)).isTrue();
+        assertThat(user.getRoles()).isEmpty();
+    }
 }

@@ -31,7 +31,7 @@ const LANGUAGES: TitleLanguage[] = ['PT_BR', 'EN', 'JA'];
 @Component({
   selector: 'app-admin-work-form-modal',
   imports: [
-    ReactiveFormsModule, TranslatePipe, SystemNamePipe, ModalComponent, FormInputComponent,
+    ReactiveFormsModule, TranslatePipe, ModalComponent, FormInputComponent,
     SelectComponent, DatePickerInputComponent, FieldGroupComponent, BtnComponent, IconBtnComponent,
   ],
   providers: [SystemNamePipe],

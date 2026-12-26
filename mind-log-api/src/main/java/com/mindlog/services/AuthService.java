@@ -178,6 +178,14 @@ public class AuthService {
         repository.save(user);
     }
 
+    /**
+     * Lê o papel pelo banco em vez da coleção da entidade: chamador fora de transação quebraria
+     * com LazyInitializationException.
+     */
+    public boolean isAdmin(User user) {
+        return repository.hasAuthority(user.getId(), RolesENUM.ADMIN.getValue());
+    }
+
     public void validateSelfOrAdmin(Long userId) {
         User me = authenticated();
         if (!me.hasRole(RolesENUM.ADMIN.getValue()) && !me.getId().equals(userId)) {
