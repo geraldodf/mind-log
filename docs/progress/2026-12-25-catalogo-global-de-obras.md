@@ -64,6 +64,11 @@ Plano aprovado em sete passos, **um commit por passo**, executados do 1 ao 7 sem
 
 **Progresso**
 
+Na verificação das migrações contra um Postgres descartável (ver abaixo) apareceu um defeito real na `V7`,
+corrigido em `683bde5`: quando duas pessoas digitaram o mesmo título com caixas diferentes ("Dune" e
+"dune"), `MIN()` sobre o grupo caixa-insensível devolvia o minúsculo e a obra nascia com o nome em
+minúsculas. Agora a obra fica com o nome de quem cadastrou primeiro.
+
 Sete commits, um por passo, todos com `./mvnw -o test` e `npm run build` verdes ao fim:
 
 | Passo | Commit | O que entrou |
@@ -84,9 +89,13 @@ repetido.
 
 **O que não foi feito ou não foi verificado**
 
-- **As migrações `V7` a `V10` não foram executadas contra um banco.** Nenhum teste sobe o contexto
-  Spring e o projeto só roda Flyway em Postgres. A `V7` **apaga `user_media.title` e
-  `user_media.next_release_date`** depois de copiar para o catálogo: em produção, backup antes.
+- As migrações `V1` a `V10` **foram executadas** contra um Postgres descartável em contêiner (porta
+  55432), com e sem dados: a aplicação sobe, as dez migrações aplicam e a `V7` agrupa certo (dois
+  usuários com o mesmo título viram uma obra só, o mesmo título em outro tipo de mídia vira outra
+  obra, a data do próximo lançamento sobe para a obra, nenhuma entrada fica sem `work_id`).
+  **O banco do dono não foi tocado:** a senha de desenvolvimento dele não está neste ambiente, e a
+  verificação rodou num contêiner novo. A `V7` continua **apagando `user_media.title` e
+  `user_media.next_release_date`** depois de copiar: em produção, backup antes.
 - **O esquema de saída estruturada do enriquecimento não foi provado contra a Claude API** (nenhum
   teste chama a rede e não há chave aqui). Todo campo é obrigatório e aceita nulo, como no esquema
   das recomendações.
@@ -98,6 +107,14 @@ repetido.
   tipo personalizado só é alcançável por quem tem aquele tipo. Conhecido, não resolvido.
 - Item aberto herdado da fase anterior: avaliar `track` também em `segmented-control`, `pagination`,
   `rating-stars`, `password-requirements` e `skeleton`.
+
+**Verificação pela API** (além dos 172 testes)
+
+Com a aplicação no ar contra o Postgres descartável: criar obra com tradução em pt-BR e japonês,
+criar coleção com duas obras na ordem, gravar parte de obra, e **buscar por "duna" encontrou a obra
+cujo nome canônico é "Dune"** — que é a promessa central da feature. Cadastro de conta exigindo o
+aceite da versão nova dos documentos também respondeu certo, e `legal_documents` ficou com a versão
+2026-12-22 fora do ar e a 2026-12-25 em vigor, uma por tipo.
 
 **Próximo passo**
 
