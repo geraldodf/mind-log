@@ -7,6 +7,7 @@ import { I18nService } from '../../../../services/i18n.service';
 import { CollectionItem, MediaCollection, TitleLanguage, Work, WorkTitle } from '../../../../models/media/work.interface';
 import { TranslatePipe } from '../../../../pipes/translate.pipe';
 import { WorkTitlePipe } from '../../../../pipes/work-title.pipe';
+import { SystemNamePipe } from '../../../../pipes/system-name.pipe';
 import {
   AutocompleteComponent,
   AutocompleteOption,
@@ -27,10 +28,10 @@ const LANGUAGES: TitleLanguage[] = ['PT_BR', 'EN', 'JA'];
 @Component({
   selector: 'app-admin-collection-form-modal',
   imports: [
-    ReactiveFormsModule, TranslatePipe, WorkTitlePipe, ModalComponent, FormInputComponent,
+    ReactiveFormsModule, TranslatePipe, WorkTitlePipe, SystemNamePipe, ModalComponent, FormInputComponent,
     AutocompleteComponent, FieldGroupComponent, BtnComponent, IconBtnComponent,
   ],
-  providers: [WorkTitlePipe],
+  providers: [WorkTitlePipe, SystemNamePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-collection-form-modal.component.html',
 })
@@ -39,6 +40,7 @@ export class AdminCollectionFormModalComponent implements OnInit {
   private readonly service = inject(AdminCatalogService);
   private readonly workService = inject(WorkService);
   private readonly workTitle = inject(WorkTitlePipe);
+  private readonly systemName = inject(SystemNamePipe);
   private readonly i18n = inject(I18nService);
   private readonly toastr = inject(ToastrService);
   private readonly fb = inject(FormBuilder);
@@ -78,7 +80,7 @@ export class AdminCollectionFormModalComponent implements OnInit {
       .map(w => ({
         value: w.id,
         label: this.workTitle.transform(w),
-        sublabel: w.releaseYear ? `${w.mediaType.name} · ${w.releaseYear}` : w.mediaType.name,
+        sublabel: [this.systemName.transform(w.mediaType.name), w.releaseYear].filter(Boolean).join(' · '),
       }));
   }
 
@@ -141,7 +143,7 @@ export class AdminCollectionFormModalComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+        this.toastr.error(err?.error ?? this.i18n.t('toast.updateFailed'));
       }
     });
   }

@@ -78,6 +78,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       <div class="bg-surface-raised border border-hairline rounded-control shadow-lg overflow-hidden"
            role="dialog" aria-modal="true" [attr.aria-label]="'ui.openCalendar' | translate">
         <ngb-datepicker
+          [startDate]="ngbValue!"
           [(ngModel)]="ngbValue"
           (dateSelect)="onSelect($event)">
         </ngb-datepicker>
@@ -168,7 +169,10 @@ export class DatePickerInputComponent implements ControlValueAccessor, OnDestroy
 
     this.overlayRef.backdropClick().subscribe(() => this.close());
     this.overlayRef.keydownEvents().subscribe(e => {
-      if (e.key === 'Escape') this.close();
+      if (e.key !== 'Escape') return;
+      // Sem isto o app-modal, que ouve no document, fecha o diálogo junto com o calendário.
+      e.stopPropagation();
+      this.close();
     });
 
     this.overlayRef.attach(new TemplatePortal(this.calendarTpl, this.vcr));

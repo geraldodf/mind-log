@@ -15,6 +15,7 @@ import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.WorkPartRepository;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.collection.MediaCollectionService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
 import com.mindlog.services.work.MergeWorks;
 import com.mindlog.services.work.WorkService;
@@ -70,7 +71,8 @@ public class AdminCatalogService {
         Work work = find(id);
         long entries = userMediaRepository.countByWorkId(id);
         if (entries > 0)
-            throw new IllegalArgumentException("This work is in " + entries + " libraries. Merge it instead.");
+            throw new FieldValidationException("work", "work_in_use",
+                    "This work is in " + entries + " libraries. Merge it instead.");
         workRepository.delete(work);
         log.info("Work deleted by admin: {} ({})", id, work.getCanonicalTitle());
     }
@@ -84,7 +86,8 @@ public class AdminCatalogService {
         Work source = find(id);
         Work target = find(targetWorkId);
         if (!source.getMediaType().getId().equals(target.getMediaType().getId()))
-            throw new IllegalArgumentException("Both works must be of the same media type.");
+            throw new FieldValidationException("targetWorkId", "work_merge_type",
+                    "Both works must be of the same media type.");
 
         WorkMergeResultDTO result = mergeWorks.perform(source, target);
         log.info("Work {} merged into {} by admin: {} entries, {} collection links, {} parts moved",
@@ -107,7 +110,8 @@ public class AdminCatalogService {
         Set<Integer> seen = new HashSet<>();
         for (WorkPartDTO p : parts)
             if (!seen.add(p.position()))
-                throw new IllegalArgumentException("Two parts cannot share the position " + p.position() + ".");
+                throw new FieldValidationException("position", "part_position_in_use",
+                        "Two parts cannot share the position " + p.position() + ".");
 
         partRepository.deleteAll(partRepository.findByWorkIdOrderByPositionAsc(workId));
         partRepository.flush();

@@ -32,7 +32,7 @@
               <span class="text-xs text-ink-subtle tabular-nums w-6">{{ $index + 1 }}.</span>
               <span class="flex-1 min-w-0 text-sm text-ink truncate">
                 {{ nameOf(item) }}
-                <span class="text-xs text-ink-subtle">&nbsp;· {{ item.mediaTypeName }}</span>
+                <span class="text-xs text-ink-subtle">&nbsp;· {{ item.mediaTypeName | systemName }}</span>
               </span>
               <app-icon-btn icon="arrow-up" size="xs" [ariaLabel]="'admin.catalog.moveUp' | translate"
                             (click)="move($index, -1)"></app-icon-btn>

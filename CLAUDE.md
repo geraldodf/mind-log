@@ -612,6 +612,7 @@ Rules:
 - System statuses are available to all users
 - User statuses belong only to their creator
 - Users cannot modify system statuses
+- Status personalizado com entradas do dono não é excluído (400, `status_in_use`), como o tipo de mídia
 
 ---
 

@@ -194,7 +194,7 @@ export class AdminWorkFormModalComponent implements OnInit {
       error: (err) => {
         this.saving = false;
         this.saved = true;
-        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+        this.toastr.error(err?.error ?? this.i18n.t('toast.updateFailed'));
       }
     });
   }

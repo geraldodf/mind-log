@@ -15,6 +15,7 @@ import com.mindlog.data.models.WorkPart;
 import com.mindlog.data.models.WorkTitle;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
 import com.mindlog.services.collection.MediaCollectionService;
 import com.mindlog.services.mediatype.MediaTypeService;
@@ -109,7 +110,8 @@ public class WorkService {
         repository.findByMediaTypeAndCanonicalTitle(mediaType.getId(), name)
                 .filter(other -> !other.getId().equals(work.getId()))
                 .ifPresent(other -> {
-                    throw new IllegalArgumentException("Another work in this media type already has this name.");
+                    throw new FieldValidationException("canonicalTitle", "work_name_in_use",
+                            "Another work in this media type already has this name.");
                 });
 
         work.setMediaType(mediaType);

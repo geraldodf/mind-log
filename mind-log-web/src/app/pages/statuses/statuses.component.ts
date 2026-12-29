@@ -76,7 +76,7 @@ export class StatusesComponent implements OnInit {
           this.all = this.all.filter(s => s.id !== id);
           this.toastr.success(this.i18n.t('toast.deleteSuccess'));
         },
-        error: () => this.toastr.error(this.i18n.t('toast.deleteFailed'))
+        error: (err) => this.toastr.error(err?.error ?? this.i18n.t('toast.deleteFailed'))
       });
     });
   }

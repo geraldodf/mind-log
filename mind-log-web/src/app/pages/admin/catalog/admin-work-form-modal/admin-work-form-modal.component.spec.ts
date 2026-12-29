@@ -86,4 +86,16 @@ describe('AdminWorkFormModalComponent', () => {
       expect(fixture.componentInstance.saving).toBeFalse();
     });
   }
+
+  it('shows why the API refused the parts', () => {
+    TestBed.inject(I18nService).setLang('pt');
+    open(BOOK);
+    fixture.componentInstance.submit();
+    http.expectOne(r => r.method === 'PUT' && r.url.endsWith('/works/1')).flush({});
+    http.expectOne(r => r.method === 'PUT' && r.url.endsWith('/parts')).flush(
+      { status: 400, error: 'Raw text of the API.', code: 'part_position_in_use', field: 'position' },
+      { status: 400, statusText: 'Bad Request' });
+    expect(toastr.error).toHaveBeenCalledOnceWith('Duas partes não podem ter o mesmo número.');
+    expect(fixture.componentInstance.saving).toBeFalse();
+  });
 });

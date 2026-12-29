@@ -240,6 +240,8 @@ export class SelectComponent implements ControlValueAccessor {
       case 'Escape': {
         if (!this.open) return;
         event.preventDefault();
+        // Sem isto o app-modal, que ouve no document, fecha o diálogo junto com a lista.
+        event.stopPropagation();
         this.close();
         return;
       }

@@ -137,7 +137,7 @@ export class AdminCatalogComponent implements OnInit {
       },
       error: (err) => {
         this.enriching = false;
-        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+        this.toastr.error(err?.error ?? this.i18n.t('toast.updateFailed'));
       }
     });
   }
@@ -160,7 +160,7 @@ export class AdminCatalogComponent implements OnInit {
           this.toastr.success(this.i18n.t('toast.catalogDeleted'));
           this.load();
         },
-        error: (err) => this.toastr.error(err?.error?.message || this.i18n.t('toast.deleteFailed'))
+        error: (err) => this.toastr.error(err?.error ?? this.i18n.t('toast.deleteFailed'))
       });
     });
   }
@@ -178,7 +178,7 @@ export class AdminCatalogComponent implements OnInit {
           this.toastr.success(this.i18n.t('toast.catalogDeleted'));
           this.load();
         },
-        error: () => this.toastr.error(this.i18n.t('toast.deleteFailed'))
+        error: (err) => this.toastr.error(err?.error ?? this.i18n.t('toast.deleteFailed'))
       });
     });
   }

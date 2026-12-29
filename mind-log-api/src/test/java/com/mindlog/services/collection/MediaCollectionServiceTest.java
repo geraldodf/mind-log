@@ -12,6 +12,7 @@ import com.mindlog.data.models.Work;
 import com.mindlog.repositories.MediaCollectionRepository;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.support.Works;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -107,6 +108,20 @@ class MediaCollectionServiceTest {
                 new WorkTitleDTO(TitleLanguage.EN, "Star Wars"),
                 new WorkTitleDTO(TitleLanguage.EN, "SW")
         ), null))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void update_shouldRefuseTheNameOfAnotherCollection() {
+        MediaCollection other = new MediaCollection();
+        other.setId(2L);
+        MediaCollection collection = new MediaCollection();
+        collection.setId(1L);
+        when(repository.findByCanonicalName("Star Wars")).thenReturn(Optional.of(other));
+
+        assertThatThrownBy(() -> service.update(collection, new CollectionSaveDTO("Star Wars", null, null)))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getCode()).isEqualTo("collection_name_in_use"));
+        verify(repository, never()).save(any(MediaCollection.class));
     }
 
     private Work work(Long id, String title) {

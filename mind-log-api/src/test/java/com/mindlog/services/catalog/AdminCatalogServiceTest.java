@@ -12,6 +12,7 @@ import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.WorkPartRepository;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.collection.MediaCollectionService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.services.work.MergeWorks;
 import com.mindlog.services.work.WorkService;
 import com.mindlog.support.Works;
@@ -92,7 +93,9 @@ class AdminCatalogServiceTest {
         when(workRepository.findById(1L)).thenReturn(Optional.of(source));
         when(workRepository.findById(2L)).thenReturn(Optional.of(target));
 
-        assertThatThrownBy(() -> service.merge(1L, 2L)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.merge(1L, 2L))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getCode()).isEqualTo("work_merge_type"));
         verify(userMediaRepository, never()).repointWork(any(), any());
     }
 
@@ -107,7 +110,9 @@ class AdminCatalogServiceTest {
         when(workRepository.findById(1L)).thenReturn(Optional.of(work(1L, "Dune", 1L)));
         when(userMediaRepository.countByWorkId(1L)).thenReturn(4L);
 
-        assertThatThrownBy(() -> service.deleteWork(1L)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.deleteWork(1L))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getCode()).isEqualTo("work_in_use"));
         verify(workRepository, never()).delete(any(Work.class));
     }
 
@@ -118,7 +123,8 @@ class AdminCatalogServiceTest {
         assertThatThrownBy(() -> service.replaceParts(1L, List.of(
                 new WorkPartDTO(null, WorkPartKind.SEASON, 1, null, null, null),
                 new WorkPartDTO(null, WorkPartKind.SEASON, 1, "Again", null, null)
-        ))).isInstanceOf(IllegalArgumentException.class);
+        ))).isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getCode()).isEqualTo("part_position_in_use"));
         verify(partRepository, never()).saveAll(any());
     }
 

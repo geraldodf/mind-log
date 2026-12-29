@@ -218,7 +218,7 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
 
   text = '';
   open = false;
-  private skipNextFocusOpen = false;
+  private restoringFocus = false;
   value: any = null;
   disabled = false;
   activeIndex = -1;
@@ -282,10 +282,7 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
   onFocus(): void {
     // Escolher uma opção devolve o foco ao campo; sem esta trava o painel reabriria em cima do
     // resto do formulário logo depois do clique.
-    if (this.skipNextFocusOpen) {
-      this.skipNextFocusOpen = false;
-      return;
-    }
+    if (this.restoringFocus) return;
     if (this.text.trim().length >= this.minLength) this.open = true;
   }
 
@@ -351,6 +348,8 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
       case 'Escape': {
         if (!this.open) return;
         event.preventDefault();
+        // Sem isto o app-modal, que ouve no document, fecha o diálogo junto com a lista.
+        event.stopPropagation();
         this.close();
         return;
       }
@@ -392,12 +391,15 @@ export class AutocompleteComponent implements ControlValueAccessor, OnDestroy {
 
   private close(restoreFocus = true): void {
     if (!this.open) return;
-    this.skipNextFocusOpen = restoreFocus;
     this.open = false;
     this.activeIndex = -1;
     this.onTouched();
     this.cdr.markForCheck();
-    if (restoreFocus) this.fieldEl?.nativeElement.focus();
+    if (!restoreFocus) return;
+    // focus() avisa na hora, e só se o foco estava fora: a trava não pode sobrar para o próximo foco.
+    this.restoringFocus = true;
+    this.fieldEl?.nativeElement.focus();
+    this.restoringFocus = false;
   }
 
   private move(delta: number, last: number): void {

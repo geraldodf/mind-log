@@ -13,6 +13,7 @@ import com.mindlog.data.models.Work;
 import com.mindlog.repositories.MediaCollectionRepository;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -87,7 +88,8 @@ public class MediaCollectionService {
         repository.findByCanonicalName(name)
                 .filter(other -> !other.getId().equals(collection.getId()))
                 .ifPresent(other -> {
-                    throw new IllegalArgumentException("Another collection already has this name.");
+                    throw new FieldValidationException("canonicalName", "collection_name_in_use",
+                            "Another collection already has this name.");
                 });
 
         collection.setCanonicalName(name);

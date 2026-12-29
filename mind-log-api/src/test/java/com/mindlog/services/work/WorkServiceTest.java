@@ -179,6 +179,21 @@ class WorkServiceTest {
     }
 
     @Test
+    void update_shouldRefuseTheNameOfAnotherWorkOfTheType() {
+        Work work = Works.of("Duna");
+        work.setId(1L);
+        work.setMediaType(movie);
+        Work other = Works.of("Dune");
+        other.setId(2L);
+        when(repository.findByMediaTypeAndCanonicalTitle(1L, "Dune")).thenReturn(Optional.of(other));
+
+        assertThatThrownBy(() -> service.update(work, new WorkSaveDTO(1L, "Dune", null, null, null, null)))
+                .isInstanceOfSatisfying(FieldValidationException.class,
+                        e -> assertThat(e.getCode()).isEqualTo("work_name_in_use"));
+        verify(repository, never()).save(any(Work.class));
+    }
+
+    @Test
     void create_shouldKeepTheWorkInTheChosenMediaType() {
         when(authService.authenticated()).thenReturn(user);
         when(mediaTypeService.findUsable(1L, 1L)).thenReturn(movie);

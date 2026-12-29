@@ -6,6 +6,7 @@ import { I18nService } from '../../../../services/i18n.service';
 import { Work } from '../../../../models/media/work.interface';
 import { TranslatePipe } from '../../../../pipes/translate.pipe';
 import { WorkTitlePipe } from '../../../../pipes/work-title.pipe';
+import { SystemNamePipe } from '../../../../pipes/system-name.pipe';
 import {
   AutocompleteComponent,
   AutocompleteOption,
@@ -22,7 +23,7 @@ import {
 @Component({
   selector: 'app-admin-work-merge-modal',
   imports: [TranslatePipe, WorkTitlePipe, ModalComponent, AutocompleteComponent, BtnComponent],
-  providers: [WorkTitlePipe],
+  providers: [WorkTitlePipe, SystemNamePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin-work-merge-modal.component.html',
 })
@@ -31,6 +32,7 @@ export class AdminWorkMergeModalComponent {
   private readonly service = inject(AdminCatalogService);
   private readonly workService = inject(WorkService);
   private readonly workTitle = inject(WorkTitlePipe);
+  private readonly systemName = inject(SystemNamePipe);
   private readonly i18n = inject(I18nService);
   private readonly toastr = inject(ToastrService);
 
@@ -47,7 +49,7 @@ export class AdminWorkMergeModalComponent {
       .map(w => ({
         value: w.id,
         label: this.workTitle.transform(w),
-        sublabel: w.releaseYear ? `${w.mediaType.name} · ${w.releaseYear}` : w.mediaType.name,
+        sublabel: [this.systemName.transform(w.mediaType.name), w.releaseYear].filter(Boolean).join(' · '),
       }));
   }
 
@@ -76,7 +78,7 @@ export class AdminWorkMergeModalComponent {
       },
       error: (err) => {
         this.merging = false;
-        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+        this.toastr.error(err?.error ?? this.i18n.t('toast.updateFailed'));
       }
     });
   }

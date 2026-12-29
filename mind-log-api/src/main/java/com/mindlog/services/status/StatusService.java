@@ -5,7 +5,9 @@ import com.mindlog.data.dtos.status.StatusDTO;
 import com.mindlog.data.models.Status;
 import com.mindlog.data.models.User;
 import com.mindlog.repositories.StatusRepository;
+import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.services.AuthService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.services.exceptions.ForbiddenException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ import java.util.List;
 public class StatusService {
 
     private final StatusRepository repository;
+    private final UserMediaRepository userMediaRepository;
     private final AuthService authService;
 
     public List<StatusDTO> getAllAvailable() {
@@ -52,6 +55,7 @@ public class StatusService {
         return toDTO(status);
     }
 
+    /** Exclui um status próprio. Com entradas do dono nele, recusa, como no tipo de mídia próprio. */
     @Transactional
     public void delete(Long id) {
         User user = authService.authenticated();
@@ -65,6 +69,11 @@ public class StatusService {
         if (!status.getUser().getId().equals(user.getId())) {
             throw new ForbiddenException("You can only delete your own statuses.");
         }
+
+        long entries = userMediaRepository.countByUserIdAndStatusId(user.getId(), id);
+        if (entries > 0)
+            throw new FieldValidationException("status", "status_in_use", "This status still has "
+                    + entries + " of your entries. Move them to another status or delete them first.");
 
         repository.delete(status);
         log.info("Status deleted: {} by user {}", id, user.getUsername());

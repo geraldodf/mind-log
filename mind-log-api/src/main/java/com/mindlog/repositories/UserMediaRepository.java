@@ -219,6 +219,8 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
 
     long countByUserIdAndMediaTypeId(Long userId, Long mediaTypeId);
 
+    long countByUserIdAndStatusId(Long userId, Long statusId);
+
     @Query("""
         SELECT new com.mindlog.data.dtos.admin.UserActivityDTO(
             m.user.id, m.user.username, m.user.picture, COUNT(m))
