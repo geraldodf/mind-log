@@ -52,6 +52,8 @@ export class AdminWorkFormModalComponent implements OnInit {
 
   readonly languages = LANGUAGES;
   mediaTypes: MediaType[] = [];
+  /** O tipo em que a obra está, que pode ser o personalizado de outra pessoa e não vir na lista. */
+  currentType?: MediaType;
   loading = true;
   saving = false;
   saved = false;
@@ -77,6 +79,7 @@ export class AdminWorkFormModalComponent implements OnInit {
     });
     this.workService.getDetail(this.work.id).subscribe({
       next: (detail) => {
+        this.currentType = detail.work.mediaType;
         this.form.patchValue({
           mediaTypeId: detail.work.mediaType.id,
           canonicalTitle: detail.work.canonicalTitle,
@@ -103,8 +106,11 @@ export class AdminWorkFormModalComponent implements OnInit {
     return this.form.controls.titles;
   }
 
+  /** Só tipos do sistema, os únicos que a API aceita, mais o atual quando ele é personalizado. */
   get mediaTypeOptions(): SelectOption[] {
-    return this.mediaTypes.map(t => ({ value: t.id, label: this.systemName.transform(t.name) }));
+    const types = this.mediaTypes.filter(t => t.isSystem);
+    if (this.currentType && !this.currentType.isSystem) types.push(this.currentType);
+    return types.map(t => ({ value: t.id, label: this.systemName.transform(t.name) }));
   }
 
   get partKindOptions(): SelectOption[] {
@@ -146,7 +152,7 @@ export class AdminWorkFormModalComponent implements OnInit {
       next: () => this.saveParts(),
       error: (err) => {
         this.saving = false;
-        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+        this.toastr.error(err?.error ?? this.i18n.t('toast.updateFailed'));
       }
     });
   }

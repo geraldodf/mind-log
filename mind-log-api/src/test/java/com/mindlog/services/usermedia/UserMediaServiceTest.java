@@ -241,6 +241,75 @@ class UserMediaServiceTest {
         verify(repository, never()).save(any());
     }
 
+    /** O admin mudou o tipo da obra depois que ela entrou na biblioteca: a entrada segue editável. */
+    @Test
+    void update_shouldSaveTheEntry_whenOnlyTheWorkChangedMediaType() {
+        UserMedia media = givenEntryWithWorkOf(anime());
+        when(workService.fillMissingNextRelease(media.getWork(), null)).thenReturn(media.getWork());
+        when(repository.save(media)).thenReturn(media);
+
+        UserMediaDTO result = service.update(1L, editDTO(1L));
+
+        assertThat(result.rating()).isEqualTo(5);
+        assertThat(result.isFavorite()).isTrue();
+        assertThat(result.work().id()).isEqualTo(1L);
+        assertThat(result.mediaType().id()).isEqualTo(1L);
+    }
+
+    @Test
+    void update_shouldRejectAnotherWorkFromAnotherMediaType() {
+        givenEntryWithWorkOf(mediaType);
+        Work other = Works.of("Naruto");
+        other.setId(2L);
+        other.setMediaType(anime());
+        when(workRepository.findById(2L)).thenReturn(Optional.of(other));
+
+        assertThatThrownBy(() -> service.update(1L, editDTO(2L)))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(repository, never()).save(any());
+    }
+
+    /** Trocar o tipo mantendo a obra continua recusado: a obra não é daquele tipo. */
+    @Test
+    void update_shouldRejectTheSameWork_whenTheEntryChangesMediaType() {
+        UserMedia media = givenEntryWithWorkOf(anime());
+        media.setMediaType(anime());
+        when(workRepository.findById(1L)).thenReturn(Optional.of(media.getWork()));
+
+        assertThatThrownBy(() -> service.update(1L, editDTO(1L)))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(repository, never()).save(any());
+    }
+
+    private MediaType anime() {
+        MediaType anime = new MediaType();
+        anime.setId(3L);
+        anime.setName("Anime");
+        anime.setIsSystem(true);
+        return anime;
+    }
+
+    private UserMedia givenEntryWithWorkOf(MediaType workType) {
+        Work work = Works.of("Dune");
+        work.setMediaType(workType);
+        UserMedia media = new UserMedia();
+        media.setId(1L);
+        media.setUser(user);
+        media.setWork(work);
+        media.setMediaType(mediaType);
+        media.setStatus(status);
+        when(authService.authenticated()).thenReturn(user);
+        when(repository.findById(1L)).thenReturn(Optional.of(media));
+        when(mediaTypeService.findUsable(1L, 1L)).thenReturn(mediaType);
+        when(statusRepository.findById(1L)).thenReturn(Optional.of(status));
+        return media;
+    }
+
+    private UserMediaSaveDTO editDTO(Long workId) {
+        return new UserMediaSaveDTO(workId, "Dune", 1L, 1L, 5, null, null, null, null, null, null, null,
+                Visibility.PRIVATE, true, null);
+    }
+
     private UserMediaSaveDTO saveDTO(Long mediaTypeId, Long statusId) {
         return new UserMediaSaveDTO(
                 null, "Inception", mediaTypeId, statusId, null, List.of(),

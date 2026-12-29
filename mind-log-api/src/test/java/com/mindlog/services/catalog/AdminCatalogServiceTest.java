@@ -12,11 +12,12 @@ import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.WorkPartRepository;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.collection.MediaCollectionService;
+import com.mindlog.services.work.MergeWorks;
 import com.mindlog.services.work.WorkService;
 import com.mindlog.support.Works;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -42,8 +43,14 @@ class AdminCatalogServiceTest {
     @Mock private WorkService workService;
     @Mock private MediaCollectionService collectionService;
 
-    @InjectMocks
     private AdminCatalogService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new AdminCatalogService(workRepository, partRepository, collectionRepository, userMediaRepository,
+                workService, collectionService,
+                new MergeWorks(workRepository, partRepository, collectionWorkRepository, userMediaRepository));
+    }
 
     @Test
     void merge_shouldMoveEntriesAndReportTheUsersLeftWithTwo() {

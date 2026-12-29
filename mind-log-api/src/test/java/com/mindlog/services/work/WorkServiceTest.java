@@ -9,6 +9,7 @@ import com.mindlog.data.models.User;
 import com.mindlog.data.models.Work;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.AuthService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
 import com.mindlog.services.mediatype.MediaTypeService;
 import com.mindlog.support.Works;
@@ -145,6 +146,36 @@ class WorkServiceTest {
 
         assertThatThrownBy(() -> service.getById(9L))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldOnlyMoveTheWorkToASystemType() {
+        Work work = Works.of("Dune");
+        work.setMediaType(movie);
+        when(mediaTypeService.findSystem(9L)).thenThrow(new FieldValidationException("mediaTypeId",
+                "media_type_not_system", "A work can only be moved to a system media type."));
+
+        assertThatThrownBy(() -> service.update(work, new WorkSaveDTO(9L, "Dune", null, null, null, null)))
+                .isInstanceOf(FieldValidationException.class);
+        assertThat(work.getMediaType()).isSameAs(movie);
+        verify(repository, never()).save(any(Work.class));
+    }
+
+    /** A obra que já está num tipo personalizado continua editável, desde que não troque de tipo. */
+    @Test
+    void update_shouldEditAWorkThatStaysInItsCustomType() {
+        MediaType manga = new MediaType();
+        manga.setId(9L);
+        manga.setIsSystem(false);
+        Work work = Works.of("Bersek");
+        work.setMediaType(manga);
+        when(repository.findByMediaTypeAndCanonicalTitle(9L, "Berserk")).thenReturn(Optional.empty());
+
+        service.update(work, new WorkSaveDTO(9L, "Berserk", null, null, null, null));
+
+        assertThat(work.getCanonicalTitle()).isEqualTo("Berserk");
+        assertThat(work.getMediaType()).isSameAs(manga);
+        verify(mediaTypeService, never()).findSystem(any());
     }
 
     @Test

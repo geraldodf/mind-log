@@ -624,6 +624,8 @@ export const en: Record<string, string> = {
   'apiError.same_password': 'The new password must be different from the current one.',
   'apiError.legal_not_accepted': 'You need to accept the Terms of Use and the Privacy Policy.',
   'apiError.legal_outdated': 'The documents were updated. Read the new version and accept again.',
+  'apiError.media_type_in_use': 'This type still has entries of yours. Change their type or delete them first.',
+  'apiError.media_type_not_system': 'A work can only be moved to a system media type.',
   'apiError.validation': 'Check this field.',
   'error.unauthorized': 'Your session ended. Sign in again.',
   'error.forbidden': 'You don\'t have permission to do that.',

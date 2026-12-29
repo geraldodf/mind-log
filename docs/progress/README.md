@@ -14,3 +14,4 @@ Se uma tarefa continua trabalho já registrado, a entrada existente é estendida
 | 2026-12-22 | Termos, Política de Privacidade, aceite versionado e campos do perfil público | [2026-12-22-termos-politica-e-perfil-publico.md](2026-12-22-termos-politica-e-perfil-publico.md) |
 | 2026-12-23 | Aviso de aplicativo de uso fechado, sem recuperação de senha | [2026-12-23-aviso-uso-fechado.md](2026-12-23-aviso-uso-fechado.md) |
 | 2026-12-25 | Catálogo global de obras, coleções, histórico de temporadas e enriquecimento por IA | [2026-12-25-catalogo-global-de-obras.md](2026-12-25-catalogo-global-de-obras.md) |
+| 2026-12-29 | Exclusão de conta e de tipo de mídia personalizado com obras no catálogo | [2026-12-29-exclusao-com-tipo-personalizado.md](2026-12-29-exclusao-com-tipo-personalizado.md) |

@@ -200,10 +200,24 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
     @Query("UPDATE UserMedia m SET m.work = :target WHERE m.work = :source")
     int repointWork(@Param("source") Work source, @Param("target") Work target);
 
+    /**
+     * Os tipos gravados nas entradas da obra, fora o informado: primeiro os do sistema, depois os de
+     * mais entradas e, no empate, o de menor id.
+     */
+    @Query("""
+        SELECT t FROM UserMedia m JOIN m.mediaType t
+        WHERE m.work.id = :workId AND t.id <> :mediaTypeId
+        GROUP BY t
+        ORDER BY t.isSystem DESC, COUNT(m) DESC, t.id ASC
+        """)
+    List<MediaType> findOtherMediaTypesByWorkId(@Param("workId") Long workId, @Param("mediaTypeId") Long mediaTypeId);
+
     long countByWorkId(Long workId);
 
     /** O gatilho do enriquecimento é da biblioteca: a pessoa precisa acompanhar a obra. */
     long countByUserIdAndWorkId(Long userId, Long workId);
+
+    long countByUserIdAndMediaTypeId(Long userId, Long mediaTypeId);
 
     @Query("""
         SELECT new com.mindlog.data.dtos.admin.UserActivityDTO(

@@ -5,9 +5,12 @@ import com.mindlog.data.dtos.mediatype.MediaTypeDTO;
 import com.mindlog.data.models.MediaType;
 import com.mindlog.data.models.User;
 import com.mindlog.repositories.MediaTypeRepository;
+import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.services.AuthService;
+import com.mindlog.services.exceptions.FieldValidationException;
 import com.mindlog.services.exceptions.ForbiddenException;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.work.RemoveCustomTypeWorks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,7 +26,9 @@ import java.util.List;
 public class MediaTypeService {
 
     private final MediaTypeRepository repository;
+    private final UserMediaRepository userMediaRepository;
     private final AuthService authService;
+    private final RemoveCustomTypeWorks removeCustomTypeWorks;
 
     public List<MediaTypeDTO> getAllAvailable() {
         Long userId = authService.authenticatedId();
@@ -52,12 +57,16 @@ public class MediaTypeService {
     }
 
     /**
-     * Qualquer tipo de mídia, inclusive o personalizado de outro usuário. Só para quem já tem
-     * permissão para isso: o admin, consertando o tipo de uma obra do catálogo.
+     * Tipo de mídia do sistema, o único destino de uma obra que o admin muda de tipo: num tipo
+     * personalizado, a obra que está em outras bibliotecas dependeria da conta de uma pessoa só.
      */
-    public MediaType findById(Long id) {
-        return repository.findById(id)
+    public MediaType findSystem(Long id) {
+        MediaType mediaType = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Media type not found."));
+        if (!mediaType.getIsSystem())
+            throw new FieldValidationException("mediaTypeId", "media_type_not_system",
+                    "A work can only be moved to a system media type.");
+        return mediaType;
     }
 
     @Transactional
@@ -73,6 +82,10 @@ public class MediaTypeService {
         return toDTO(mediaType);
     }
 
+    /**
+     * Exclui um tipo personalizado. Com entradas do dono nele, recusa: levá-las junto apagaria nota e
+     * review sem aviso. As obras que ficaram no tipo são tratadas por {@link RemoveCustomTypeWorks}.
+     */
     @Transactional
     public void delete(Long id) {
         User user = authService.authenticated();
@@ -87,6 +100,12 @@ public class MediaTypeService {
             throw new ForbiddenException("You can only delete your own media types.");
         }
 
+        long entries = userMediaRepository.countByUserIdAndMediaTypeId(user.getId(), id);
+        if (entries > 0)
+            throw new FieldValidationException("mediaType", "media_type_in_use", "This media type still has "
+                    + entries + " of your entries. Move them to another type or delete them first.");
+
+        removeCustomTypeWorks.perform(id);
         repository.delete(mediaType);
         log.info("MediaType deleted: {} by user {}", id, user.getUsername());
     }

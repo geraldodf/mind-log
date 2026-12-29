@@ -12,6 +12,7 @@ import com.mindlog.repositories.*;
 import com.mindlog.services.AuthService;
 import com.mindlog.services.audit.AuditService;
 import com.mindlog.services.exceptions.ForbiddenException;
+import com.mindlog.services.work.RemoveCustomTypeWorks;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -40,6 +41,9 @@ public class UserService {
     private final ModelMapper modelMapper;
     private final AuditService auditService;
     private final FollowRepository followRepository;
+    private final MediaTypeRepository mediaTypeRepository;
+    private final UserMediaRepository userMediaRepository;
+    private final RemoveCustomTypeWorks removeCustomTypeWorks;
 
     public Page<UserDTO> getAll(Pageable pageable) {
         return repository.findAllByOrderByNameAsc(pageable)
@@ -110,7 +114,10 @@ public class UserService {
      * Deletes the authenticated user's account.
      * ACCOUNT_DELETED is logged before deletion so the user FK can be set.
      * system_events.user_id is then nullified automatically by ON DELETE SET NULL.
-     * Everything else (user_media, notifications, media_types, statuses, users_roles, follows,
+     * The user's entries and custom media types are cleared here, because works.media_type_id has no
+     * cascade: a work left in a custom type would block the deletion (see RemoveCustomTypeWorks).
+     * Works of system types stay in the catalogue, with created_by nullified.
+     * Everything else (notifications, media_types, statuses, users_roles, follows,
      * user_legal_acceptances)
      * is handled by DB CASCADE.
      */
@@ -120,6 +127,9 @@ public class UserService {
         log.info("deleteAccount: user {}", user.getId());
 
         auditService.log("ACCOUNT_DELETED");
+        userMediaRepository.deleteAllByUserId(user.getId());
+        mediaTypeRepository.findAllByUserId(user.getId())
+                .forEach(type -> removeCustomTypeWorks.perform(type.getId()));
         repository.delete(user);
 
         log.info("Account deleted: user {}", user.getId());

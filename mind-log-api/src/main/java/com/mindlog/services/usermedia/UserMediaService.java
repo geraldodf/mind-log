@@ -120,7 +120,9 @@ public class UserMediaService {
         MediaType mediaType = mediaTypeService.findUsable(dto.mediaTypeId(), user.getId());
         Status status = findUsableStatus(dto.statusId(), user.getId());
 
-        media.setWork(resolveWork(dto, mediaType, user));
+        media.setWork(keepsWork(media, dto)
+                ? workService.fillMissingNextRelease(media.getWork(), dto.nextReleaseDate())
+                : resolveWork(dto, mediaType, user));
         media.setMediaType(mediaType);
         media.setStatus(status);
         media.setRating(dto.rating());
@@ -264,6 +266,15 @@ public class UserMediaService {
                 m.getCreatedAt(),
                 m.getUpdatedAt()
         );
+    }
+
+    /**
+     * Nem a obra nem o tipo da entrada mudaram. O admin pode mudar o tipo da obra depois que ela entrou
+     * na biblioteca, e isso não mexe na entrada: exigir tipos iguais aqui travaria toda edição dela.
+     */
+    private boolean keepsWork(UserMedia media, UserMediaSaveDTO dto) {
+        return media.getWork().getId().equals(dto.workId())
+                && media.getMediaType().getId().equals(dto.mediaTypeId());
     }
 
     /**

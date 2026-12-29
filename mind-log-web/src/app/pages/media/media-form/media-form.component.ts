@@ -81,6 +81,11 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
   loading = false;
   loadError = false;
   submitting = false;
+  /**
+   * A última obra escolhida (ou a da entrada) e o tipo que valia com ela. Na edição é o tipo da
+   * entrada, que difere do da obra quando o admin o mudou depois.
+   */
+  private chosenWork?: { id: number; canonicalTitle: string; nextReleaseDate: string | null; mediaTypeId: number };
   private readonly unsavedChanges = inject(UnsavedChangesService);
 
   ngOnInit(): void {
@@ -128,6 +133,7 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
     this.userMediaService.getById(id).subscribe({
       next: (media) => {
         this.selectedWorkLabel = this.workTitle.transform(media.work, media.title);
+        if (media.work) this.chosenWork = { ...media.work, mediaTypeId: media.mediaType.id };
         this.form.patchValue({
           workId: media.work?.id ?? null,
           title: this.selectedWorkLabel,
@@ -176,7 +182,7 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
       return;
     }
     this.submitting = true;
-    const value = this.form.value;
+    const value = { ...this.form.value, title: this.titleToSave() };
 
     const obs = this.isEdit && this.editId
       ? this.userMediaService.update(this.editId, value)
@@ -212,6 +218,7 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
   /** O nome digitado é o que vai para a API quando nenhuma obra do catálogo foi escolhida. */
   onTitleTyped(text: string): void {
     this.form.patchValue({ title: text });
+    this.syncChosenWork();
     this.form.markAsDirty();
   }
 
@@ -220,14 +227,15 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
     const work = this.workResults.find(w => w.id === option.value);
     if (!work) return;
     this.selectedWorkLabel = this.workTitle.transform(work, work.canonicalTitle);
+    this.chosenWork = { ...work, mediaTypeId: work.mediaType.id };
     this.form.patchValue({ title: this.selectedWorkLabel, mediaTypeId: work.mediaType.id });
+    this.syncChosenWork();
     this.form.markAsDirty();
   }
 
   /** Trocar o tipo desfaz a escolha da obra: uma obra de outro tipo não serve para esta entrada. */
-  onMediaTypeChange(mediaTypeId: number): void {
-    const work = this.workResults.find(w => w.id === this.form.get('workId')?.value);
-    if (work && work.mediaType.id !== mediaTypeId) this.form.patchValue({ workId: null });
+  onMediaTypeChange(): void {
+    this.syncChosenWork();
     this.workResults = [];
   }
 
@@ -285,5 +293,27 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
 
   onFavoriteChange(isFavorite: boolean): void {
     if (!isFavorite) this.form.patchValue({ topRank: null });
+  }
+
+  /** O nome no campo ainda é o da obra escolhida: a pessoa não digitou outro. */
+  private get showsChosenWork(): boolean {
+    return !!this.chosenWork && this.form.value.title?.trim() === this.selectedWorkLabel.trim();
+  }
+
+  /**
+   * A obra vale enquanto o nome e o tipo forem os dela: sai quando um dos dois muda e volta quando
+   * voltam. O campo não é avisado porque limparia o nome. A data é dado da obra e vai junto, senão
+   * iria parar em outra obra, que é de todo mundo; a que a pessoa escolheu no calendário fica.
+   */
+  private syncChosenWork(): void {
+    const sameType = this.chosenWork?.mediaTypeId === this.form.value.mediaTypeId;
+    const work = this.showsChosenWork && sameType ? this.chosenWork : undefined;
+    this.f['workId'].setValue(work?.id ?? null, { emitModelToViewChange: false });
+    if (!this.f['nextReleaseDate'].dirty) this.f['nextReleaseDate'].setValue(work?.nextReleaseDate ?? null);
+  }
+
+  /** A API acha a obra pelo nome canônico: mandar o traduzido criaria uma repetida no catálogo. */
+  private titleToSave(): string {
+    return this.showsChosenWork ? this.chosenWork!.canonicalTitle : this.form.value.title;
   }
 }

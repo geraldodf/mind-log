@@ -592,6 +592,7 @@ Rules:
 - `is_system = true` → belongs to the platform, visible to all users
 - `is_system = false` → belongs to a specific user
 - Users cannot edit or delete system media types
+- Tipo personalizado com entradas do dono não é excluído (400, `media_type_in_use`): excluir junto apagaria nota e review
 
 ---
 
@@ -679,6 +680,13 @@ Regras:
   nenhuma. Apagar obra só se nenhuma biblioteca aponta para ela.
 - A obra **não sai com a conta** de quem a criou (`created_by` vira `NULL`): é nome de obra
   publicada que outras pessoas usam. A Política de Privacidade diz isso.
+- **Exceção: obra de tipo personalizado sai com o tipo ou com a conta do dono** (`RemoveCustomTypeWorks`), porque
+  `works.media_type_id` não tem cascata e a obra barraria a exclusão. A que outra pessoa tem na biblioteca volta ao
+  tipo gravado na entrada dela (ou se funde à de mesmo nome); com entradas de tipos diferentes, vai inteira para um
+  só, o do sistema com mais entradas. Da entrada alheia só muda, no máximo, a obra apontada.
+- **Entrada com tipo diferente do da obra é estado normal**: o admin muda o tipo da obra e as entradas não acompanham.
+  Editar a entrada sem trocar a obra nem o tipo tem de funcionar; trocando um dos dois, os tipos precisam bater.
+- **O admin só move obra para tipo do sistema.** A que já está num tipo personalizado segue editável sem sair dele.
 
 ---
 

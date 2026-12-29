@@ -624,6 +624,8 @@ export const pt: Record<string, string> = {
   'apiError.same_password': 'A nova senha precisa ser diferente da atual.',
   'apiError.legal_not_accepted': 'É preciso aceitar os Termos de Uso e a Política de Privacidade.',
   'apiError.legal_outdated': 'Os documentos foram atualizados. Leia a nova versão e aceite de novo.',
+  'apiError.media_type_in_use': 'Este tipo ainda tem entradas suas. Mude o tipo dessas entradas ou exclua-as antes.',
+  'apiError.media_type_not_system': 'Uma obra só pode ir para um tipo de mídia do sistema.',
   'apiError.validation': 'Confira este campo.',
   'error.unauthorized': 'Sua sessão terminou. Entre de novo.',
   'error.forbidden': 'Você não tem permissão para fazer isso.',

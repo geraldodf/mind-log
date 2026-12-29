@@ -10,13 +10,13 @@ import com.mindlog.data.dtos.work.WorkSaveDTO;
 import com.mindlog.data.models.MediaCollection;
 import com.mindlog.data.models.Work;
 import com.mindlog.data.models.WorkPart;
-import com.mindlog.repositories.CollectionWorkRepository;
 import com.mindlog.repositories.MediaCollectionRepository;
 import com.mindlog.repositories.UserMediaRepository;
 import com.mindlog.repositories.WorkPartRepository;
 import com.mindlog.repositories.WorkRepository;
 import com.mindlog.services.collection.MediaCollectionService;
 import com.mindlog.services.exceptions.ResourceNotFoundException;
+import com.mindlog.services.work.MergeWorks;
 import com.mindlog.services.work.WorkService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,11 +42,11 @@ public class AdminCatalogService {
 
     private final WorkRepository workRepository;
     private final WorkPartRepository partRepository;
-    private final CollectionWorkRepository collectionWorkRepository;
     private final MediaCollectionRepository collectionRepository;
     private final UserMediaRepository userMediaRepository;
     private final WorkService workService;
     private final MediaCollectionService collectionService;
+    private final MergeWorks mergeWorks;
 
     public Page<WorkAdminDTO> listWorks(String term, Pageable pageable) {
         String q = term == null || term.isBlank() ? null : term.trim();
@@ -75,17 +75,7 @@ public class AdminCatalogService {
         log.info("Work deleted by admin: {} ({})", id, work.getCanonicalTitle());
     }
 
-    /**
-     * Funde duas obras: a do {@code id} some e tudo que apontava para ela passa a apontar para a
-     * que fica. Guarda duas coisas de propósito:
-     *
-     * <ul>
-     *   <li>Nenhuma entrada de usuário é apagada. Quem já tinha as duas fica com duas entradas da
-     *       mesma obra, e a resposta diz quantos são, porque apagar uma apagaria nota e review.
-     *   <li>As temporadas só passam se a obra que fica não tiver nenhuma. Juntar duas listas de
-     *       temporadas daria números repetidos, e qual está certa é decisão de quem edita.
-     * </ul>
-     */
+    /** Funde duas obras do mesmo tipo: a do {@code id} some (ver {@link MergeWorks}). */
     @Transactional
     public WorkMergeResultDTO merge(Long id, Long targetWorkId) {
         if (id.equals(targetWorkId))
@@ -96,20 +86,10 @@ public class AdminCatalogService {
         if (!source.getMediaType().getId().equals(target.getMediaType().getId()))
             throw new IllegalArgumentException("Both works must be of the same media type.");
 
-        long usersWithBoth = workRepository.countUsersWithBothWorks(id, targetWorkId);
-        long movedEntries = userMediaRepository.repointWork(source, target);
-
-        collectionWorkRepository.deleteLinksAlreadyOnTarget(source, target);
-        long movedLinks = collectionWorkRepository.repointToWork(source, target);
-
-        long movedParts = partRepository.countByWorkId(targetWorkId) == 0
-                ? partRepository.repointToWork(source, target)
-                : 0;
-
-        workRepository.delete(find(id));
+        WorkMergeResultDTO result = mergeWorks.perform(source, target);
         log.info("Work {} merged into {} by admin: {} entries, {} collection links, {} parts moved",
-                id, targetWorkId, movedEntries, movedLinks, movedParts);
-        return new WorkMergeResultDTO(targetWorkId, movedEntries, movedLinks, movedParts, usersWithBoth);
+                id, targetWorkId, result.movedEntries(), result.movedCollectionLinks(), result.movedParts());
+        return result;
     }
 
     public List<WorkPartDTO> getParts(Long workId) {

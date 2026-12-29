@@ -95,14 +95,15 @@ public class WorkService {
     /**
      * Grava os dados da obra. Quem chama já checou quem pode (o admin, pelo
      * {@code AdminCatalogService}): aqui vale a regra do catálogo, não a de quem está na sessão.
-     * O tipo de mídia também muda, porque ele é o que mais nasce errado na importação, e o nome
-     * novo não pode ser o de outra obra do mesmo tipo.
+     * O tipo de mídia também muda, porque ele é o que mais nasce errado na importação, mas só para
+     * um do sistema: a obra que já está num tipo personalizado continua editável sem sair dele. O
+     * nome novo não pode ser o de outra obra do mesmo tipo.
      */
     @Transactional
     public Work update(Work work, WorkSaveDTO dto) {
         MediaType mediaType = dto.mediaTypeId().equals(work.getMediaType().getId())
                 ? work.getMediaType()
-                : mediaTypeService.findById(dto.mediaTypeId());
+                : mediaTypeService.findSystem(dto.mediaTypeId());
         String name = dto.canonicalTitle().trim();
 
         repository.findByMediaTypeAndCanonicalTitle(mediaType.getId(), name)
