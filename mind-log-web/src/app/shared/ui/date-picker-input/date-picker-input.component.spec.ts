@@ -1,4 +1,5 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { I18nService } from '../../../services/i18n.service';
 import { DatePickerInputComponent } from './date-picker-input.component';
 
 describe('DatePickerInputComponent', () => {
@@ -27,6 +28,19 @@ describe('DatePickerInputComponent', () => {
     fixture.detectChanges();
     open();
     expect(shown()).toEqual([3, 2019]);
+    flush();
+  }));
+
+  it('writes the chosen date and the months in the language of the app', fakeAsync(() => {
+    const i18n = TestBed.inject(I18nService);
+    const savedLang = i18n.current;
+    i18n.setLang('pt');
+    fixture.componentInstance.writeValue('2019-03-15');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('15 mar. 2019');
+    open();
+    expect(document.querySelector('.cdk-overlay-container select')!.textContent).toContain('mar.');
+    i18n.setLang(savedLang);
     flush();
   }));
 

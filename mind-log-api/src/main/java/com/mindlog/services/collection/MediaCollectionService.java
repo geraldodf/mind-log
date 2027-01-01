@@ -127,6 +127,8 @@ public class MediaCollectionService {
      */
     private void replaceTitles(MediaCollection collection, List<WorkTitleDTO> titles) {
         collection.getTitles().clear();
+        // Os antigos saem antes dos novos: o Hibernate insere antes de apagar e o índice (coleção, idioma) recusaria.
+        repository.flush();
         if (titles == null) return;
         Set<TitleLanguage> seen = EnumSet.noneOf(TitleLanguage.class);
         for (WorkTitleDTO t : titles) {
@@ -143,6 +145,8 @@ public class MediaCollectionService {
     /** A ordem da coleção é a ordem da lista: posição 1..n, obra repetida contada uma vez só. */
     private void replaceWorks(MediaCollection collection, List<Long> workIds) {
         collection.getWorks().clear();
+        // Mesmo motivo dos nomes: o índice (coleção, obra) vale no momento de cada inserção.
+        repository.flush();
         if (workIds == null) return;
         List<Long> unique = new ArrayList<>(new LinkedHashSet<>(workIds));
         int position = 1;

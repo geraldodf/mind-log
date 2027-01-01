@@ -18,6 +18,7 @@ import { DatePickerInputComponent } from '../../../shared/ui/date-picker-input/d
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../../pipes/system-name.pipe';
 import { WorkTitlePipe } from '../../../pipes/work-title.pipe';
+import { LocalDatePipe } from '../../../pipes/local-date.pipe';
 import {IconName} from '../../../shared/ui/icon/icon.component';
 import {
   BadgeComponent,
@@ -47,7 +48,7 @@ import {IconComponent} from '../../../shared/ui/icon/icon.component';
   selector: 'app-media-form',
   providers: [SystemNamePipe, WorkTitlePipe],
   imports: [IconComponent, 
-    CommonModule, ReactiveFormsModule, RouterLink, EmojiPickerComponent, DatePickerInputComponent, TranslatePipe,
+    CommonModule, ReactiveFormsModule, RouterLink, EmojiPickerComponent, DatePickerInputComponent, TranslatePipe, LocalDatePipe,
     CardComponent, BtnComponent, PageHeaderComponent, RatingStarsComponent,
     SelectComponent, BadgeComponent, StatusChipComponent, RecommendationChipComponent,
     FormInputComponent, FormTextareaComponent, SegmentedControlComponent, ToggleComponent, SkeletonComponent, FieldGroupComponent, LoadErrorComponent,
@@ -118,7 +119,7 @@ export class MediaFormComponent implements OnInit, CanComponentDeactivateGuard {
       review: [null],
       visibility: ['PUBLIC'],
       isFavorite: [false],
-      topRank: [null],
+      topRank: [null, [Validators.min(1), Validators.max(10)]],
     });
   }
 

@@ -24,7 +24,8 @@
                     [invalid]="shouldShowError(form.controls.password)"
                     [errorMessage]="validation.getValidationMessage(form.controls.password)"></app-form-input>
 
-    <app-field-group [label]="'users.systemRoles' | translate">
+    <app-field-group [label]="'users.systemRoles' | translate" [required]="true"
+                     [errorMessage]="shouldShowError(rolesFormArray) ? (validation.getValidationMessage(rolesFormArray) ?? '') : ''">
       <div class="flex flex-wrap gap-6 bg-surface-sunken rounded-control p-4">
         @for (role of roles; track role.id) {
           <app-checkbox [label]="roleLabels[role.authority]" (valueChange)="onRoleChange($event, role.id)"></app-checkbox>

@@ -159,6 +159,8 @@
     <div class="py-6 flex items-center justify-center">
       <app-spinner size="sm"></app-spinner>
     </div>
+  } @else if (notifError) {
+    <app-load-error [compact]="true" [mascot]="false" (retry)="openNotifications()"></app-load-error>
   } @else if (recentNotifications.length === 0) {
     <div class="py-8 flex flex-col items-center justify-center text-center">
       <app-icon name="bell-slash" size="2xl" class="text-ink-subtle mb-2"></app-icon>
@@ -179,7 +181,7 @@
           </div>
           <div class="flex-1 min-w-0">
             <p class="text-xs text-ink leading-snug" [class.font-medium]="!n.isRead">{{ notifMsg(n) }}</p>
-            <p class="text-2xs text-ink-subtle mt-1">{{ n.createdAt | date:'MMM d · HH:mm' }}</p>
+            <p class="text-2xs text-ink-subtle mt-1">{{ n.createdAt | localDate:'dayTime' }}</p>
             @if (n.relatedUsername) {
               <a [routerLink]="['/u', n.relatedUsername]" (click)="markAsReadIfUnread(n)"
                  class="text-2xs text-link font-medium transition-colors no-underline">

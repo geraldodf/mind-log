@@ -5,14 +5,15 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NgClass } from '@angular/common';
-import { NgbDatepicker, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDatepicker, NgbDatepickerI18n, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { LocalDatepickerI18n } from './local-datepicker-i18n';
+import { formatLocalDate } from '../../../pipes/local-date.pipe';
+import { I18nService } from '../../../services/i18n.service';
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import {IconComponent} from '../icon/icon.component';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 @Component({
   selector: 'app-date-picker-input',
@@ -23,7 +24,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => DatePickerInputComponent),
     multi: true
-  }],
+  }, { provide: NgbDatepickerI18n, useClass: LocalDatepickerI18n }],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <!-- O botão de limpar é irmão do gatilho, não um <i> dentro dele: aninhado
@@ -101,6 +102,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
 export class DatePickerInputComponent implements ControlValueAccessor, OnDestroy {
   private readonly overlay = inject(Overlay);
   private readonly vcr = inject(ViewContainerRef);
+  private readonly i18n = inject(I18nService);
 
   @ViewChild('trigger') triggerEl!: ElementRef<HTMLElement>;
   @ViewChild('calendarTpl') calendarTpl!: TemplateRef<any>;
@@ -212,7 +214,8 @@ export class DatePickerInputComponent implements ControlValueAccessor, OnDestroy
 
   get display(): string {
     if (!this.ngbValue) return '';
-    return `${MONTHS[this.ngbValue.month - 1]} ${this.ngbValue.day}, ${this.ngbValue.year}`;
+    const { year, month, day } = this.ngbValue;
+    return formatLocalDate(this.i18n, new Date(year, month - 1, day), 'date');
   }
 }
 

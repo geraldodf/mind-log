@@ -105,7 +105,7 @@
             @if (item.nextReleaseDate) {
               <div class="flex items-center gap-2 text-xs text-link font-medium">
                 <app-icon name="calendar-days"></app-icon>
-                {{ item.nextReleaseDate | date:'MMM d, y' }}
+                {{ item.nextReleaseDate | localDate }}
               </div>
             }
 

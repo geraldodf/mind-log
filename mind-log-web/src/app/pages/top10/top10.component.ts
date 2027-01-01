@@ -5,6 +5,7 @@ import { UserMediaService } from '../../services/user-media.service';
 import { UserMedia } from '../../models/media/user-media.interface';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../pipes/system-name.pipe';
+import { WorkTitlePipe } from '../../pipes/work-title.pipe';
 import {IconComponent} from '../../shared/ui/icon/icon.component';
 import {
   BadgeComponent,
@@ -35,7 +36,7 @@ const MEDAL_CLASSES = [
 @Component({
   selector: 'app-top10',
   imports: [IconComponent, 
-    CommonModule, RouterLink, TranslatePipe, SystemNamePipe,
+    CommonModule, RouterLink, TranslatePipe, SystemNamePipe, WorkTitlePipe,
     CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RatingStarsComponent,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
   ],

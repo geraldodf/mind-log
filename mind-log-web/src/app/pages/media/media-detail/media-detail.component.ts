@@ -13,6 +13,7 @@ import { CollectionItem, MediaCollection, WorkDetail, WorkPart } from '../../../
 import { TranslatePipe } from '../../../pipes/translate.pipe';
 import { SystemNamePipe } from '../../../pipes/system-name.pipe';
 import { WorkTitlePipe } from '../../../pipes/work-title.pipe';
+import { LocalDatePipe } from '../../../pipes/local-date.pipe';
 import { I18nService } from '../../../services/i18n.service';
 import {
   BadgeComponent,
@@ -32,7 +33,7 @@ import {
 @Component({
   selector: 'app-media-detail',
   imports: [
-    CommonModule, FormsModule, TranslatePipe, SystemNamePipe, WorkTitlePipe,
+    CommonModule, FormsModule, TranslatePipe, SystemNamePipe, WorkTitlePipe, LocalDatePipe,
     CardComponent, BtnComponent, BadgeComponent, RecommendationChipComponent, RatingStarsComponent,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent, SelectComponent, StatusChipComponent,
   ],
@@ -137,7 +138,7 @@ export class MediaDetailComponent implements OnInit {
       },
       error: (err) => {
         this.enriching = false;
-        this.toastr.error(err?.error?.message || this.i18n.t('toast.updateFailed'));
+        this.toastr.error(err?.error ?? this.i18n.t('toast.updateFailed'));
       }
     });
   }

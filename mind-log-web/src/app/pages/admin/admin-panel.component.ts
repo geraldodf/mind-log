@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LocalDatePipe } from '../../pipes/local-date.pipe';
 import { FormsModule } from '@angular/forms';
 import { AdminService, AdminMetrics, SystemEvent } from '../../services/admin.service';
 import { SuggestionService, SuggestionDTO } from '../../services/suggestion.service';
@@ -30,7 +31,7 @@ type AdminTab = 'overview' | 'suggestions' | 'catalog';
 @Component({
   selector: 'app-admin-panel',
   imports: [CountLabelPipe, 
-    CommonModule, FormsModule, AvatarPlaceholderComponent, TranslatePipe,
+    CommonModule, FormsModule, AvatarPlaceholderComponent, TranslatePipe, LocalDatePipe,
     CardComponent, BadgeComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
     TableComponent, PaginationComponent, SegmentedControlComponent, SelectComponent, StatCardComponent,
     AdminCatalogComponent,

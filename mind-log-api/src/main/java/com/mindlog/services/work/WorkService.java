@@ -189,6 +189,8 @@ public class WorkService {
      */
     private void replaceTitles(Work work, List<WorkTitleDTO> titles) {
         work.getTitles().clear();
+        // Os antigos saem antes dos novos: o Hibernate insere antes de apagar e o índice (obra, idioma) recusaria.
+        repository.flush();
         if (titles == null) return;
         Set<TitleLanguage> seen = EnumSet.noneOf(TitleLanguage.class);
         for (WorkTitleDTO t : titles) {

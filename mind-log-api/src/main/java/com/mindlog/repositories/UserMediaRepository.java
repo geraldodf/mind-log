@@ -10,6 +10,7 @@ import com.mindlog.data.models.UserMedia;
 import com.mindlog.data.models.Work;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -28,6 +29,7 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
      * near-identical queries (one per Recommendation value). The title filter looks at the work
      * name in every language at once, not just the canonical one.
      */
+    @EntityGraph(attributePaths = {"work", "mediaType", "status"})
     @Query("""
         SELECT m FROM UserMedia m
         WHERE m.user.id = :userId
@@ -86,6 +88,7 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
             Pageable pageable
     );
 
+    @EntityGraph(attributePaths = {"work", "mediaType", "status"})
     @Query("""
         SELECT m FROM UserMedia m
         WHERE m.user.id = :userId AND m.isFavorite = true
@@ -93,6 +96,7 @@ public interface UserMediaRepository extends JpaRepository<UserMedia, Long> {
         """)
     List<UserMedia> findFavoritesByUserId(@Param("userId") Long userId);
 
+    @EntityGraph(attributePaths = {"work", "mediaType", "status"})
     @Query("""
         SELECT m FROM UserMedia m
         WHERE m.user.id = :userId

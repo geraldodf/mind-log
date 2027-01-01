@@ -1,4 +1,6 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, takeUntil } from 'rxjs';
 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../pipes/translate.pipe';
@@ -59,6 +61,7 @@ import { I18nService } from '../../services/i18n.service';
 })
 export class PublicProfileComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly profileService = inject(PublicProfileService);
   private readonly followService = inject(FollowService);
@@ -68,6 +71,8 @@ export class PublicProfileComponent implements OnInit {
   private readonly toastr = inject(ToastrService);
   private readonly systemName = inject(SystemNamePipe);
   private readonly workTitle = inject(WorkTitlePipe);
+  /** Dispara quando o perfil da tela muda: o que ainda vinha do anterior não vale mais. */
+  private readonly profileLeft$ = new Subject<void>();
 
   profile?: PublicProfile;
   media: PublicMedia[] = [];
@@ -88,17 +93,17 @@ export class PublicProfileComponent implements OnInit {
   isOwnProfile = false;
 
   ngOnInit(): void {
-    this.username = this.route.snapshot.paramMap.get('username') || '';
-    this.isOwnProfile = this.authService.getUsername() === this.username;
     this.mediaTypeService.getAll().subscribe(t => this.mediaTypes = t);
     this.statusService.getAll().subscribe(s => this.statuses = s);
-    this.loadProfile();
+    // De um perfil para outro o Angular reaproveita o componente: só o parâmetro muda.
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => this.showProfile(params.get('username') || ''));
   }
 
   loadProfile(): void {
     this.loading = true;
     this.profileError = null;
-    this.profileService.getProfile(this.username).subscribe({
+    this.profileService.getProfile(this.username).pipe(takeUntil(this.profileLeft$)).subscribe({
       next: (p) => {
         this.profile = p;
         this.loading = false;
@@ -110,7 +115,7 @@ export class PublicProfileComponent implements OnInit {
   }
 
   loadFollowStats(): void {
-    this.followService.getStats(this.username).subscribe({
+    this.followService.getStats(this.username).pipe(takeUntil(this.profileLeft$)).subscribe({
       next: (s) => { this.isFollowing = s.isFollowing; }
     });
   }
@@ -118,7 +123,8 @@ export class PublicProfileComponent implements OnInit {
   loadMedia(): void {
     this.loadingMedia = true;
     this.mediaError = false;
-    this.profileService.getPublicMedia(this.username, this.filterMediaTypeId, this.filterStatusId, this.currentPage).subscribe({
+    this.profileService.getPublicMedia(this.username, this.filterMediaTypeId, this.filterStatusId, this.currentPage)
+      .pipe(takeUntil(this.profileLeft$)).subscribe({
       next: (page) => { this.media = page.content; this.totalPages = page.totalPages; this.loadingMedia = false; },
       error: () => { this.mediaError = true; this.loadingMedia = false; }
     });
@@ -128,15 +134,22 @@ export class PublicProfileComponent implements OnInit {
     if (this.followLoading) return;
     this.followLoading = true;
     const obs = this.isFollowing ? this.followService.unfollow(this.username) : this.followService.follow(this.username);
+    // O pedido não é cancelado (a pessoa pediu para seguir); a resposta é que não vale para outro perfil.
+    const shown = this.profile;
     obs.subscribe({
       next: () => {
+        if (this.profile !== shown) return;
         this.isFollowing = !this.isFollowing;
         if (this.profile) {
           this.profile = { ...this.profile, followersCount: this.profile.followersCount + (this.isFollowing ? 1 : -1) };
         }
         this.followLoading = false;
       },
-      error: () => { this.toastr.error(this.i18n.t('toast.actionFailed')); this.followLoading = false; }
+      error: () => {
+        if (this.profile !== shown) return;
+        this.toastr.error(this.i18n.t('toast.actionFailed'));
+        this.followLoading = false;
+      }
     });
   }
 
@@ -161,5 +174,21 @@ export class PublicProfileComponent implements OnInit {
       { value: undefined, label: this.i18n.t('media.allStatuses') },
       ...this.statuses.map(s => ({ value: s.id, label: this.systemName.transform(s.name) })),
     ];
+  }
+
+  /** Nada do perfil anterior pode sobrar na tela do próximo. */
+  private showProfile(username: string): void {
+    this.profileLeft$.next();
+    this.username = username;
+    this.isOwnProfile = this.authService.getUsername() === username;
+    this.profile = undefined;
+    this.media = [];
+    this.isFollowing = false;
+    this.followLoading = false;
+    this.totalPages = 0;
+    this.currentPage = 0;
+    this.filterMediaTypeId = undefined;
+    this.filterStatusId = undefined;
+    this.loadProfile();
   }
 }

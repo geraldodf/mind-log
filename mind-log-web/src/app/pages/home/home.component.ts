@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { LocalDatePipe } from '../../pipes/local-date.pipe';
 import { RouterLink } from '@angular/router';
 import { UserMediaService } from '../../services/user-media.service';
 import { NotificationService } from '../../services/notification.service';
@@ -34,7 +35,7 @@ import {RecommendationsSectionComponent} from './recommendations-section/recomme
 @Component({
   selector: 'app-home',
   imports: [IconComponent, 
-    CommonModule, RouterLink, FormatPipe, TranslatePipe, SystemNamePipe, WorkTitlePipe,
+    CommonModule, RouterLink, FormatPipe, TranslatePipe, SystemNamePipe, WorkTitlePipe, LocalDatePipe,
     CardComponent, BtnComponent, BadgeComponent, StatusChipComponent, RatingStarsComponent,
     PageHeaderComponent, SectionComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent, StatCardComponent,
     CountUpDirective, TextLinkComponent, RecommendationsSectionComponent,
@@ -53,7 +54,6 @@ export class HomeComponent implements OnInit {
 
   recent: UserMedia[] = [];
   upcoming: UserMedia[] = [];
-  unreadCount = 0;
   totalEntries = 0;
   /** O ano da retrospectiva oferecida (1/12 a 31/1); nulo fora da janela. */
   retroYear: number | null = null;
@@ -62,12 +62,17 @@ export class HomeComponent implements OnInit {
   recentError = false;
   upcomingError = false;
 
+  /** O mesmo número do menu: vive no serviço. */
+  get unreadCount(): number {
+    return this.notificationService.unreadCount();
+  }
+
   ngOnInit(): void {
     // O aceite dos documentos vem antes das boas-vindas: nunca os dois diálogos juntos.
     this.legalAcceptanceService.cleared$.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.onboardingService.openIfNeeded());
     this.load();
-    this.notificationService.getUnreadCount().subscribe(count => this.unreadCount = count);
+    this.notificationService.refreshUnreadCount();
     // O aviso é um extra: se a consulta falhar, a home segue sem ele.
     this.retrospectiveService.getYears().subscribe({
       next: years => this.retroYear = bannerYear(new Date(), years),

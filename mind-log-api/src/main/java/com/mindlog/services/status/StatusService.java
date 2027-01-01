@@ -45,8 +45,12 @@ public class StatusService {
     @Transactional
     public StatusDTO create(StatusCreateDTO dto) {
         User user = authService.authenticated();
+        String name = dto.name().trim();
+        if (repository.existsOwnByName(user.getId(), name))
+            throw new FieldValidationException("name", "status_name_in_use", "You already have a status with this name.");
+
         Status status = new Status();
-        status.setName(dto.name().trim());
+        status.setName(name);
         status.setIsSystem(false);
         status.setUser(user);
         status.setCreatedAt(Instant.now());

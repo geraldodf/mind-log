@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { DatePipe, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
+import { LocalDatePipe } from '../../pipes/local-date.pipe';
 import { RouterLink } from '@angular/router';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ToastrService } from 'ngx-toastr';
@@ -26,7 +27,7 @@ import {IconComponent} from '../../shared/ui/icon/icon.component';
 @Component({
   selector: 'app-planned',
   imports: [CountLabelPipe, IconComponent, 
-    NgClass, DatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, TranslatePipe, SystemNamePipe, WorkTitlePipe,
+    NgClass, LocalDatePipe, RouterLink, CdkDropList, CdkDrag, CdkDragHandle, TranslatePipe, SystemNamePipe, WorkTitlePipe,
     CardComponent, BadgeComponent, BtnComponent, IconBtnComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent,
     SkeletonComponent, RatingStarsComponent,
   ],

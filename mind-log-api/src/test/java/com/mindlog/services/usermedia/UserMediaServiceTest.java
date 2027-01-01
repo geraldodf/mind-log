@@ -256,6 +256,18 @@ class UserMediaServiceTest {
         assertThat(result.mediaType().id()).isEqualTo(1L);
     }
 
+    /** A tela manda o objeto inteiro: posição apagada no campo chega nula e precisa sair do Top 10. */
+    @Test
+    void update_shouldClearTheTopRankTheUserErased() {
+        UserMedia media = givenEntryWithWorkOf(mediaType);
+        media.setIsFavorite(true);
+        media.setTopRank(3);
+        when(workService.fillMissingNextRelease(media.getWork(), null)).thenReturn(media.getWork());
+        when(repository.save(media)).thenReturn(media);
+
+        assertThat(service.update(1L, editDTO(1L)).topRank()).isNull();
+    }
+
     @Test
     void update_shouldRejectAnotherWorkFromAnotherMediaType() {
         givenEntryWithWorkOf(mediaType);

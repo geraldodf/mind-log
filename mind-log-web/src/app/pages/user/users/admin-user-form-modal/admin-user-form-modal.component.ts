@@ -43,11 +43,11 @@ export class AdminUserFormModalComponent {
 
   // Validação ao sair do campo (e de novo no envio): o erro não aparece enquanto se digita.
   form = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-    username: ['', [Validators.required, Validators.minLength(3)]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
-    roles: this.fb.array([])
+    name: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(255)]],
+    username: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(255)]],
+    email: ['', [Validators.required, Validators.email, Validators.minLength(5), Validators.maxLength(255)]],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(30), Validators.pattern(/^\S+$/)]],
+    roles: this.fb.array([], Validators.required)
   }, {updateOn: 'blur'});
 
   roleLabels: Record<string, string> = {

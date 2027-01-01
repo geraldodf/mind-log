@@ -13,6 +13,11 @@ export class I18nService {
 
   lang$ = this.currentLang.asObservable();
 
+  constructor() {
+    // O leitor de tela e o navegador leem o idioma daqui.
+    this.lang$.subscribe(lang => document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en');
+  }
+
   get current(): Lang { return this.currentLang.value; }
 
   t(key: string): string {

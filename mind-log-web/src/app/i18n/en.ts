@@ -263,6 +263,11 @@ export const en: Record<string, string> = {
   'datepicker.placeholder': 'Select a date...',
   'datepicker.today': 'Today',
   'datepicker.clear': 'Clear',
+  'format.date': 'MMM d, y',
+  'format.dateTime': 'MMM d, y HH:mm',
+  'format.dateTimeDot': 'MMM d, y · HH:mm',
+  'format.dayTime': 'MMM d · HH:mm',
+  'format.monthYear': 'MMM y',
 
   // ── Top 10 ──────────────────────────────────────────────────────────────────
   'nav.top10': 'My Top 10',
@@ -326,6 +331,7 @@ export const en: Record<string, string> = {
   'top10.isFavorite': 'Add to Top 10',
   'top10.topRank': 'Rank (1–10)',
   'top10.topRankPlaceholder': 'e.g. 1',
+  'top10.topRankRange': 'Use a number from 1 to 10.',
 
   // ── Suggestions ─────────────────────────────────────────────────────────────
   'suggestion.title': 'Send Feedback',
@@ -530,6 +536,8 @@ export const en: Record<string, string> = {
   'admin.catalog.mergeDoubleEntries': 'Some people ended up with two entries of the same work.',
   'admin.catalog.enrichPage': 'Fill in this page with AI',
   'admin.catalog.enrichDone': 'Catalogue updated',
+  'admin.catalog.enrichPartial': '{done} of {total} works were updated',
+  'admin.catalog.enrichNone': 'No work could be updated. Try again later.',
 
   // ── Autenticação ────────────────────────────────────────────────────────────
   'auth.signInTagline': 'Sign in to start logging',
@@ -600,6 +608,8 @@ export const en: Record<string, string> = {
   'media.detail': 'Media details',
   'error.unknown': 'Something went wrong. Try again.',
   'error.server': 'The server had a problem. Try again in a moment.',
+  'error.tooManyRequests': 'You have reached the limit for now. Try again later.',
+  'error.unavailable': 'This feature is unavailable right now. Try again later.',
   'error.network': 'No connection to the server. Check your internet and try again.',
   'toast.passwordChanged': 'Password changed.',
   'toast.fixFields': 'Fix the highlighted fields and try again.',
@@ -627,6 +637,8 @@ export const en: Record<string, string> = {
   'apiError.media_type_in_use': 'This type still has entries of yours. Change their type or delete them first.',
   'apiError.media_type_not_system': 'A work can only be moved to a system media type.',
   'apiError.status_in_use': 'This status still has entries of yours. Change their status or delete them first.',
+  'apiError.status_name_in_use': 'You already have a status with this name.',
+  'apiError.media_type_name_in_use': 'You already have a media type with this name.',
   'apiError.work_in_use': 'This work is in someone\'s library. Merge it instead of deleting it.',
   'apiError.work_name_in_use': 'Another work of this media type already has this name.',
   'apiError.work_merge_type': 'Both works must be of the same media type.',

@@ -36,6 +36,8 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
 function messageFor(i18n: I18nService, status: number, code?: string): string {
   if (code && i18n.has('apiError.' + code)) return i18n.t('apiError.' + code);
   if (status === 0) return i18n.t('error.network');
+  if (status === 429) return i18n.t('error.tooManyRequests');
+  if (status === 503) return i18n.t('error.unavailable');
   if (status >= 500) return i18n.t('error.server');
   if (status === 401) return i18n.t('error.unauthorized');
   if (status === 403) return i18n.t('error.forbidden');

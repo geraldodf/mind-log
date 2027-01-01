@@ -136,17 +136,26 @@ export class EmojiPickerComponent implements OnDestroy {
     });
 
     this.overlayRef.backdropClick().subscribe(() => this.close());
+    this.overlayRef.keydownEvents().subscribe(e => {
+      if (e.key !== 'Escape') return;
+      // Sem isto o app-modal, que ouve no document, fecha o diálogo junto com o painel.
+      e.stopPropagation();
+      this.close();
+    });
     this.overlayRef.attach(new TemplatePortal(this.panelTpl, this.vcr));
     this.isOpen = true;
   }
 
   close(): void {
-    this.overlayRef?.dispose();
+    if (!this.overlayRef) return;
+    this.overlayRef.dispose();
     this.overlayRef = null;
     this.isOpen = false;
+    // Fechou por Esc ou backdrop: o foco tem de voltar ao gatilho.
+    this.toggleBtn?.nativeElement.focus();
   }
 
   ngOnDestroy(): void {
-    this.close();
+    this.overlayRef?.dispose();
   }
 }

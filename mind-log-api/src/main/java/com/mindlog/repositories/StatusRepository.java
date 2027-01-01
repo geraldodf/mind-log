@@ -18,4 +18,8 @@ public interface StatusRepository extends JpaRepository<Status, Long> {
 
     @Query("SELECT s FROM Status s WHERE s.isSystem = false AND s.user.id = :userId ORDER BY s.name ASC")
     List<Status> findAllByUserId(Long userId);
+
+    /** Mesma regra do índice do V1: nome único entre os da própria pessoa, sem diferenciar maiúsculas. */
+    @Query("SELECT COUNT(s) > 0 FROM Status s WHERE s.isSystem = false AND s.user.id = :userId AND LOWER(s.name) = LOWER(:name)")
+    boolean existsOwnByName(Long userId, String name);
 }

@@ -64,7 +64,7 @@ export class MediaTypesComponent implements OnInit {
         this.creating = false;
         this.toastr.success(this.i18n.t('toast.createSuccess'));
       },
-      error: () => { this.toastr.error(this.i18n.t('toast.createFailed')); this.creating = false; }
+      error: (err) => { this.toastr.error(err?.error ?? this.i18n.t('toast.createFailed')); this.creating = false; }
     });
   }
 

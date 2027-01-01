@@ -76,7 +76,7 @@
               <p class="text-sm font-semibold text-ink line-clamp-2 mb-3">{{ item.work | workTitle: item.title }}</p>
               <div class="flex items-center gap-2 text-xs text-link font-medium">
                 <app-icon name="calendar-days"></app-icon>
-                {{ item.nextReleaseDate | date:'MMM d, y' }}
+                {{ item.nextReleaseDate | localDate }}
               </div>
             </app-card>
           </a>

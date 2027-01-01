@@ -72,8 +72,13 @@ public class MediaTypeService {
     @Transactional
     public MediaTypeDTO create(MediaTypeCreateDTO dto) {
         User user = authService.authenticated();
+        String name = dto.name().trim();
+        if (repository.existsOwnByName(user.getId(), name))
+            throw new FieldValidationException("name", "media_type_name_in_use",
+                    "You already have a media type with this name.");
+
         MediaType mediaType = new MediaType();
-        mediaType.setName(dto.name().trim());
+        mediaType.setName(name);
         mediaType.setIsSystem(false);
         mediaType.setUser(user);
         mediaType.setCreatedAt(Instant.now());

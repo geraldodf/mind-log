@@ -77,7 +77,7 @@
                       @if (item.nextReleaseDate) {
                         <span class="flex items-center gap-1 text-xs text-link font-medium">
                           <app-icon name="calendar-days"></app-icon>
-                          {{ item.nextReleaseDate | date:'MMM d, y' }}
+                          {{ item.nextReleaseDate | localDate }}
                         </span>
                       }
                       @if (item.feelings && item.feelings.length > 0) {

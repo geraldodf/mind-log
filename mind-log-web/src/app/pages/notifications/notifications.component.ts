@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LocalDatePipe } from '../../pipes/local-date.pipe';
 import { RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { NotificationService } from '../../services/notification.service';
@@ -22,7 +23,7 @@ import {
 @Component({
   selector: 'app-notifications',
   imports: [CountLabelPipe, IconComponent, 
-    CommonModule, RouterLink, TranslatePipe,
+    CommonModule, RouterLink, TranslatePipe, LocalDatePipe,
     CardComponent, BtnComponent, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, SkeletonComponent,
     IconBtnComponent, PaginationComponent,
   ],
@@ -39,7 +40,11 @@ export class NotificationsComponent implements OnInit {
   loadError = false;
   totalPages = 0;
   currentPage = 0;
-  unreadCount = 0;
+
+  /** O mesmo número do menu: vive no serviço. */
+  get unreadCount(): number {
+    return this.service.unreadCount();
+  }
 
   ngOnInit(): void {
     this.load();
@@ -56,14 +61,14 @@ export class NotificationsComponent implements OnInit {
       },
       error: () => { this.loadError = true; this.loading = false; }
     });
-    this.service.getUnreadCount().subscribe(count => this.unreadCount = count);
+    this.service.refreshUnreadCount();
   }
 
   markAsRead(id: number): void {
     this.service.markAsRead(id).subscribe({
       next: () => {
         const n = this.notifications.find(x => x.id === id);
-        if (n) { n.isRead = true; this.unreadCount = Math.max(0, this.unreadCount - 1); }
+        if (n) n.isRead = true;
       }
     });
   }
@@ -80,7 +85,6 @@ export class NotificationsComponent implements OnInit {
     this.service.markAllAsRead().subscribe({
       next: () => {
         this.notifications.forEach(n => n.isRead = true);
-        this.unreadCount = 0;
         this.toastr.success(this.i18n.t('notifications.markedAllRead'));
       }
     });

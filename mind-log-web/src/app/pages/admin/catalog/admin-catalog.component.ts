@@ -107,14 +107,14 @@ export class AdminCatalogComponent implements OnInit {
 
     if (this.section === 'works') {
       this.service.listWorks(this.term, this.page).subscribe({
-        next: (page) => { this.works = page.content; this.loaded(page.totalPages); },
+        next: (page) => { this.works = page.content; this.loaded(page.content.length, page.totalPages); },
         error: () => this.failed()
       });
       return;
     }
 
     this.service.listCollections(this.term, this.page).subscribe({
-      next: (page) => { this.collections = page.content; this.loaded(page.totalPages); },
+      next: (page) => { this.collections = page.content; this.loaded(page.content.length, page.totalPages); },
       error: () => this.failed()
     });
   }
@@ -128,12 +128,22 @@ export class AdminCatalogComponent implements OnInit {
   enrichPage(): void {
     if (this.enriching || this.works.length === 0) return;
     this.enriching = true;
-    this.service.enrichBatch(this.works.map(w => w.id)).subscribe({
+    const ids = this.works.map(w => w.id);
+    this.service.enrichBatch(ids).subscribe({
       next: (results) => {
         this.enriching = false;
-        const filled = results.filter(r => r.filled.length > 0).length;
-        this.toastr.success(this.i18n.t('admin.catalog.enrichDone'));
-        if (filled > 0) this.load();
+        // O lote para no limite diário e pula a obra que falha; das que voltam, conta a que ganhou algum dado.
+        if (results.length === 0) {
+          this.toastr.error(this.i18n.t('admin.catalog.enrichNone'));
+          return;
+        }
+        const updated = results.filter(r => r.filled.length > 0).length;
+        if (updated < ids.length)
+          this.toastr.warning(this.i18n.t('admin.catalog.enrichPartial')
+            .replace('{done}', String(updated))
+            .replace('{total}', String(ids.length)));
+        else this.toastr.success(this.i18n.t('admin.catalog.enrichDone'));
+        if (updated > 0) this.load();
       },
       error: (err) => {
         this.enriching = false;
@@ -183,7 +193,13 @@ export class AdminCatalogComponent implements OnInit {
     });
   }
 
-  private loaded(totalPages: number): void {
+  private loaded(count: number, totalPages: number): void {
+    // Excluir o último item da última página deixava a lista vazia: volta uma.
+    if (count === 0 && this.page > 0) {
+      this.page--;
+      this.load();
+      return;
+    }
     this.totalPages = totalPages;
     this.loading = false;
   }

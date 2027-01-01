@@ -134,10 +134,8 @@ public class UserMediaService {
         media.setReview(dto.review());
         media.setVisibility(dto.visibility() != null ? dto.visibility() : media.getVisibility());
         media.setIsFavorite(dto.isFavorite() != null ? dto.isFavorite() : media.getIsFavorite());
-        // Rank só existe para favorito: desfavoritar limpa a posição no Top 10,
-        // senão `null` continua significando "mantenha o rank atual".
-        if (!media.getIsFavorite()) media.setTopRank(null);
-        else media.setTopRank(dto.topRank() != null ? dto.topRank() : media.getTopRank());
+        // Rank só existe para favorito. A tela manda o objeto inteiro, então `null` é "sem posição".
+        media.setTopRank(media.getIsFavorite() ? dto.topRank() : null);
         // updatedAt is handled automatically by @UpdateTimestamp on the entity
 
         media = repository.save(media);

@@ -55,6 +55,16 @@ describe('MediaTypesComponent', () => {
     expect(fixture.componentInstance.all).toEqual([MANGA]);
   });
 
+  it('says the name is taken when the new type repeats one', () => {
+    TestBed.inject(I18nService).setLang('pt');
+    fixture.componentInstance.newName = 'manga';
+    fixture.componentInstance.create();
+    http.expectOne(r => r.method === 'POST').flush(
+      { status: 400, error: 'Raw text of the API.', code: 'media_type_name_in_use', field: 'name' },
+      { status: 400, statusText: 'Bad Request' });
+    expect(toastr.error).toHaveBeenCalledOnceWith('Você já tem um tipo de mídia com este nome.');
+  });
+
   it('says it in English too', () => {
     refuseDeletion('en');
     expect(toastr.error).toHaveBeenCalledOnceWith(

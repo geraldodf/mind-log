@@ -150,6 +150,8 @@
                   @if (f['isFavorite'].value) {
                     <div class="max-w-28">
                       <app-form-input size="sm" type="number" inputmode="numeric" [min]="1" [max]="10" formControlName="topRank"
+                                      [invalid]="f['topRank'].invalid"
+                                      [errorMessage]="'top10.topRankRange' | translate"
                                       [ariaLabel]="'top10.topRankPlaceholder' | translate"
                                       [placeholder]="'top10.topRankPlaceholder' | translate"></app-form-input>
                     </div>
@@ -199,7 +201,7 @@
               @if (f['nextReleaseDate'].value) {
                 <div class="flex items-center gap-2 text-xs text-link font-medium">
                   <app-icon name="calendar-days"></app-icon>
-                  {{ f['nextReleaseDate'].value | date:'MMM d, y' }}
+                  {{ f['nextReleaseDate'].value | localDate }}
                 </div>
               }
 

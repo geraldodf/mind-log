@@ -3,7 +3,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {filter} from 'rxjs';
 import {Observable, of} from 'rxjs';
 import {NavigationEnd, Router, RouterLink, RouterLinkActive} from '@angular/router';
-import {DatePipe, NgClass, NgTemplateOutlet} from '@angular/common';
+import {NgClass, NgTemplateOutlet} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {AvatarPlaceholderComponent} from '../../ui/avatar/avatar.component';
@@ -16,6 +16,7 @@ import {
   CountBadgeComponent,
   FormTextareaComponent,
   IconBtnComponent,
+  LoadErrorComponent,
   ModalComponent,
   SheetTileComponent,
   SpinnerComponent,
@@ -29,6 +30,7 @@ import {NotificationService} from '../../../services/notification.service';
 import {SuggestionService} from '../../../services/suggestion.service';
 import {ToastrService} from 'ngx-toastr';
 import {TranslatePipe} from '../../../pipes/translate.pipe';
+import {LocalDatePipe} from '../../../pipes/local-date.pipe';
 import {Notification} from '../../../models/media/notification.interface';
 import {I18nService} from '../../../services/i18n.service';
 import {IconComponent} from '../../ui/icon/icon.component';
@@ -39,7 +41,7 @@ import {IconComponent} from '../../ui/icon/icon.component';
     RouterLink, RouterLinkActive, AvatarPlaceholderComponent, ThemeToggleComponent,
     BtnComponent, IconBtnComponent, SpinnerComponent, FormTextareaComponent, SheetTileComponent,
     ModalComponent, BrandMarkComponent, CountBadgeComponent, BottomNavItemComponent, BadgeComponent, TextLinkComponent,
-    NgbModule, NgClass, NgTemplateOutlet, FormsModule, TranslatePipe, DatePipe,
+    LoadErrorComponent, NgbModule, NgClass, NgTemplateOutlet, FormsModule, TranslatePipe, LocalDatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app-shell.component.html',
@@ -64,15 +66,19 @@ export class AppShellComponent implements OnInit, AfterViewInit {
   @Input() username = '';
   @Output() signOutEmitter = new EventEmitter<void>();
 
-  unreadCount = 0;
   recentNotifications: Notification[] = [];
   notifLoading = false;
   notifLoaded = false;
+  notifError = false;
   isMoreSheetOpen = false;
 
   feedbackOpen = false;
   feedbackText = '';
   feedbackSubmitting = false;
+
+  get unreadCount(): number {
+    return this.notificationService.unreadCount();
+  }
 
   get picture(): string | null {
     return this.authService.getPicture();
@@ -87,7 +93,7 @@ export class AppShellComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.notificationService.getUnreadCount().subscribe(count => this.unreadCount = count);
+    this.notificationService.refreshUnreadCount();
   }
 
   ngAfterViewInit(): void {
@@ -101,8 +107,9 @@ export class AppShellComponent implements OnInit, AfterViewInit {
   }
 
   openNotifications(): void {
-    if (this.notifLoaded) return;
+    if (this.notifLoaded || this.notifLoading) return;
     this.notifLoading = true;
+    this.notifError = false;
     this.notificationService.getAll(0, 5).subscribe({
       next: (page) => {
         this.recentNotifications = page.content;
@@ -111,7 +118,7 @@ export class AppShellComponent implements OnInit, AfterViewInit {
       },
       error: () => {
         this.notifLoading = false;
-        this.notifLoaded = true;
+        this.notifError = true;
       }
     });
   }
@@ -140,10 +147,7 @@ export class AppShellComponent implements OnInit, AfterViewInit {
     this.notificationService.markAsRead(id).subscribe({
       next: () => {
         const n = this.recentNotifications.find(x => x.id === id);
-        if (n) {
-          n.isRead = true;
-          this.unreadCount = Math.max(0, this.unreadCount - 1);
-        }
+        if (n) n.isRead = true;
       }
     });
   }

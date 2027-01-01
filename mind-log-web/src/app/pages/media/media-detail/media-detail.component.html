@@ -68,7 +68,7 @@
                   </span>
                   @if (part.startDate || part.endDate) {
                     <span class="text-xs text-ink-subtle tabular-nums">
-                      {{ part.startDate | date:'MMM y' }}@if (part.endDate) { <span>&nbsp;– {{ part.endDate | date:'MMM y' }}</span> }
+                      {{ part.startDate | localDate:'monthYear' }}@if (part.endDate) { <span>&nbsp;– {{ part.endDate | localDate:'monthYear' }}</span> }
                     </span>
                   }
                 </li>
@@ -173,7 +173,7 @@
             @if (media.nextReleaseDate) {
               <div class="border-t border-hairline pt-4">
                 <p class="text-xs font-semibold tracking-widest uppercase text-ink-subtle mb-2">{{ 'media.nextRelease' | translate }}</p>
-                <app-badge tone="primary" icon="calendar-days">{{ media.nextReleaseDate | date:'MMM d, y' }}</app-badge>
+                <app-badge tone="primary" icon="calendar-days">{{ media.nextReleaseDate | localDate }}</app-badge>
               </div>
             }
 
@@ -184,13 +184,13 @@
                   @if (media.startDate) {
                     <div>
                       <p class="text-xs text-ink-subtle mb-1">{{ 'media.started' | translate }}</p>
-                      <p class="text-sm font-medium text-ink">{{ media.startDate | date:'MMM d, y' }}</p>
+                      <p class="text-sm font-medium text-ink">{{ media.startDate | localDate }}</p>
                     </div>
                   }
                   @if (media.endDate) {
                     <div>
                       <p class="text-xs text-ink-subtle mb-1">{{ 'media.finished' | translate }}</p>
-                      <p class="text-sm font-medium text-ink">{{ media.endDate | date:'MMM d, y' }}</p>
+                      <p class="text-sm font-medium text-ink">{{ media.endDate | localDate }}</p>
                     </div>
                   }
                 </div>
@@ -208,8 +208,8 @@
             }
 
             <div class="border-t border-hairline pt-4 text-xs text-ink-subtle flex flex-col gap-1">
-              <span>{{ 'media.added' | translate }} {{ media.createdAt | date:'MMM d, y' }}</span>
-              <span>{{ 'media.updated' | translate }} {{ media.updatedAt | date:'MMM d, y' }}</span>
+              <span>{{ 'media.added' | translate }} {{ media.createdAt | localDate }}</span>
+              <span>{{ 'media.updated' | translate }} {{ media.updatedAt | localDate }}</span>
             </div>
 
           </div>

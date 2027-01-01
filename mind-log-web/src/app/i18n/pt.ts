@@ -263,6 +263,11 @@ export const pt: Record<string, string> = {
   'datepicker.placeholder': 'Selecione uma data...',
   'datepicker.today': 'Hoje',
   'datepicker.clear': 'Limpar',
+  'format.date': 'd MMM y',
+  'format.dateTime': 'd MMM y HH:mm',
+  'format.dateTimeDot': 'd MMM y · HH:mm',
+  'format.dayTime': 'd MMM · HH:mm',
+  'format.monthYear': 'MMM y',
 
   // ── Top 10 ──────────────────────────────────────────────────────────────────
   'nav.top10': 'Meu Top 10',
@@ -326,6 +331,7 @@ export const pt: Record<string, string> = {
   'top10.isFavorite': 'Adicionar ao Top 10',
   'top10.topRank': 'Rank (1–10)',
   'top10.topRankPlaceholder': 'ex: 1',
+  'top10.topRankRange': 'Use um número de 1 a 10.',
 
   // ── Suggestions ─────────────────────────────────────────────────────────────
   'suggestion.title': 'Enviar Feedback',
@@ -530,6 +536,8 @@ export const pt: Record<string, string> = {
   'admin.catalog.mergeDoubleEntries': 'Algumas pessoas ficaram com duas entradas da mesma obra',
   'admin.catalog.enrichPage': 'Preencher esta página com IA',
   'admin.catalog.enrichDone': 'Catálogo atualizado',
+  'admin.catalog.enrichPartial': '{done} de {total} obras foram atualizadas',
+  'admin.catalog.enrichNone': 'Nenhuma obra pôde ser atualizada. Tente de novo mais tarde.',
 
   // ── Autenticação ────────────────────────────────────────────────────────────
   'auth.signInTagline': 'Faça login para registrar seus pensamentos',
@@ -600,6 +608,8 @@ export const pt: Record<string, string> = {
   'media.detail': 'Detalhe da mídia',
   'error.unknown': 'Algo deu errado. Tente de novo.',
   'error.server': 'O servidor teve um problema. Tente de novo em instantes.',
+  'error.tooManyRequests': 'Você atingiu o limite por agora. Tente de novo mais tarde.',
+  'error.unavailable': 'Este recurso está indisponível no momento. Tente de novo mais tarde.',
   'error.network': 'Sem conexão com o servidor. Confira sua internet e tente de novo.',
   'toast.passwordChanged': 'Senha alterada.',
   'toast.fixFields': 'Corrija os campos destacados e tente de novo.',
@@ -627,6 +637,8 @@ export const pt: Record<string, string> = {
   'apiError.media_type_in_use': 'Este tipo ainda tem entradas suas. Mude o tipo dessas entradas ou exclua-as antes.',
   'apiError.media_type_not_system': 'Uma obra só pode ir para um tipo de mídia do sistema.',
   'apiError.status_in_use': 'Este status ainda tem entradas suas. Mude o status dessas entradas ou exclua-as antes.',
+  'apiError.status_name_in_use': 'Você já tem um status com este nome.',
+  'apiError.media_type_name_in_use': 'Você já tem um tipo de mídia com este nome.',
   'apiError.work_in_use': 'Esta obra está na biblioteca de alguém. Faça a fusão em vez de excluir.',
   'apiError.work_name_in_use': 'Já existe outra obra com este nome neste tipo de mídia.',
   'apiError.work_merge_type': 'As duas obras precisam ser do mesmo tipo de mídia.',

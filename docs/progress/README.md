@@ -16,3 +16,4 @@ Se uma tarefa continua trabalho já registrado, a entrada existente é estendida
 | 2026-12-25 | Catálogo global de obras, coleções, histórico de temporadas e enriquecimento por IA | [2026-12-25-catalogo-global-de-obras.md](2026-12-25-catalogo-global-de-obras.md) |
 | 2026-12-29 | Exclusão de conta e de tipo de mídia personalizado com obras no catálogo | [2026-12-29-exclusao-com-tipo-personalizado.md](2026-12-29-exclusao-com-tipo-personalizado.md) |
 | 2026-12-29 | Status em uso recusado com mensagem, Esc em lista dentro de diálogo, calendário no mês da data e erros do catálogo do admin | [2026-12-29-pendencias-pequenas.md](2026-12-29-pendencias-pequenas.md) |
+| 2026-12-31 | Edição no catálogo do admin, Top 10, lista vazia após excluir, nomes repetidos, consultas por obra e idioma | [2026-12-31-correcoes-catalogo-listas-idioma.md](2026-12-31-correcoes-catalogo-listas-idioma.md) |

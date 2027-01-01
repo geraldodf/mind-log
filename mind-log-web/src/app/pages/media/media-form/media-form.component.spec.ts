@@ -181,6 +181,18 @@ describe('MediaFormComponent', () => {
     expect(submitted()).toEqual(jasmine.objectContaining({ workId: DUNE.id, nextReleaseDate: DUNE.nextReleaseDate }));
   });
 
+  it('refuses a Top 10 position outside 1 to 10, and says so', () => {
+    edit();
+    fixture.componentInstance.form.patchValue({ isFavorite: true, topRank: 11 });
+    fixture.detectChanges();
+
+    fixture.componentInstance.submit();
+    fixture.detectChanges();
+
+    http.expectNone(r => r.method === 'PUT');
+    expect(fixture.nativeElement.textContent).toContain('Use um número de 1 a 10.');
+  });
+
   it('sends the canonical name of a work chosen in the search when the type changes after it', () => {
     open(null);
     chooseWork(ARRIVAL);

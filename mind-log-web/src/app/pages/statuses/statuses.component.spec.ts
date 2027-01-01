@@ -55,6 +55,16 @@ describe('StatusesComponent', () => {
     expect(fixture.componentInstance.all).toEqual([REREADING]);
   });
 
+  it('says the name is taken when the new status repeats one', () => {
+    TestBed.inject(I18nService).setLang('pt');
+    fixture.componentInstance.newName = 'rewatching';
+    fixture.componentInstance.create();
+    http.expectOne(r => r.method === 'POST').flush(
+      { status: 400, error: 'Raw text of the API.', code: 'status_name_in_use', field: 'name' },
+      { status: 400, statusText: 'Bad Request' });
+    expect(toastr.error).toHaveBeenCalledOnceWith('Você já tem um status com este nome.');
+  });
+
   it('says it in English too', () => {
     refuseDeletion('en');
     expect(toastr.error).toHaveBeenCalledOnceWith(
