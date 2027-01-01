@@ -25,16 +25,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401 && !req.url.includes(refreshTokenEndpoint) && !req.url.includes(tokenEndpoint)) {
         return authService.refreshToken().pipe(
+          // Só a renovação decide o fim da sessão: por isso este catchError vem antes do switchMap.
+          // Depois dele, um 422 ou uma queda de rede no pedido refeito também deslogava e apagava o formulário.
+          catchError((refreshError) => {
+            if (refusedByServer(refreshError)) authService.expireSession();
+            return throwError(() => refreshError);
+          }),
           switchMap((authResponse: AuthenticationResponse) => {
             tokenService.setAccessToken(authResponse.accessToken);
             const clonedRequest = req.clone({
               setHeaders: { Authorization: `Bearer ${authResponse.accessToken}` },
             });
             return next(clonedRequest);
-          }),
-          catchError((refreshError) => {
-            authService.expireSession();
-            return throwError(() => refreshError);
           })
         );
       }
@@ -43,3 +45,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   );
 
 };
+
+/** Sem rede (0) ou com a API fora do ar (5xx), o token de renovação ainda pode valer: a sessão continua. */
+function refusedByServer(error: { status: number }): boolean {
+  return error.status >= 400 && error.status < 500;
+}

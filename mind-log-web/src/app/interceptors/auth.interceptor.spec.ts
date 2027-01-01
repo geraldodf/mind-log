@@ -20,7 +20,7 @@ describe('authInterceptor with an expired session', () => {
 
   beforeEach(() => {
     router = { url: '/', currentNavigation: () => null, navigateByUrl: jasmine.createSpy() };
-    tokens = jasmine.createSpyObj<TokenService>('TokenService', ['getAccessToken', 'getRefreshToken', 'clearTokens']);
+    tokens = jasmine.createSpyObj<TokenService>('TokenService', ['getAccessToken', 'getRefreshToken', 'setAccessToken', 'clearTokens']);
     tokens.getAccessToken.and.returnValue('expired');
     TestBed.configureTestingModule({
       providers: [
@@ -63,4 +63,29 @@ describe('authInterceptor with an expired session', () => {
     failWith401('/v1/media');
     expect(router.navigateByUrl).toHaveBeenCalledOnceWith('login');
   });
+
+  it('keeps the session when the refresh works but the retried request fails', () => {
+    router.url = '/media';
+    let status = 0;
+    TestBed.inject(HttpClient).post('/v1/media', {}).subscribe({ error: e => (status = e.status) });
+    http.expectOne('/v1/media').flush(null, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne(r => r.url.includes('refresh-token')).flush({ accessToken: 'new', refreshToken: 'r' });
+    http.expectOne('/v1/media').flush(null, { status: 422, statusText: 'Unprocessable Entity' });
+    expect(status).toBe(422);
+    expect(tokens.clearTokens).not.toHaveBeenCalled();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  for (const status of [0, 503]) {
+    it(`keeps the session when the refresh fails with ${status}`, () => {
+      router.url = '/media';
+      TestBed.inject(HttpClient).get('/v1/media').subscribe({ error: () => {} });
+      http.expectOne('/v1/media').flush(null, { status: 401, statusText: 'Unauthorized' });
+      const refresh = http.expectOne(r => r.url.includes('refresh-token'));
+      if (status === 0) refresh.error(new ProgressEvent('error'));
+      else refresh.flush(null, { status, statusText: 'Service Unavailable' });
+      expect(tokens.clearTokens).not.toHaveBeenCalled();
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+  }
 });
